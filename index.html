@@ -1,0 +1,3377 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0B0B0F" />
+  <meta name="apple-mobile-web-app-title" content="SUSHI DOUBT" />
+  <title>SUSHI DOUBT — 寿司バランス × 正体隠匿ゲーム</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800;900&family=Noto+Sans+JP:wght@400;500;700;900&family=Shippori+Mincho:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    if (window.tailwind) {
+      window.tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['"Inter"', '"Noto Sans JP"', 'sans-serif'],
+              mincho: ['"Shippori Mincho"', '"Noto Serif JP"', 'serif'],
+            },
+            colors: {
+              urushi: '#0B0B0F',
+              urushiCard: '#16141D',
+              ai: '#1B2845',
+              shu: '#D93829',
+              shuBright: '#E84435',
+              kin: '#E5B94B',
+              hinoki: '#E8D4B0',
+              hinokiDark: '#C8A97E',
+              wasabi: '#8BC34A',
+            }
+          }
+        }
+      };
+    }
+  </script>
+  <style>
+    :root {
+      --bg-urushi: #0B0B0F;
+      --bg-panel: #16141D;
+      --ai: #1B2845;
+      --shu: #D93829;
+      --kin: #E5B94B;
+      --hinoki: #E8D4B0;
+      --hinoki-dark: #C8A97E;
+      --wasabi: #8BC34A;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    input, textarea, select {
+      user-select: text;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-urushi);
+      color: #F4F1EA;
+      font-family: 'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(217, 56, 41, 0.16), transparent 55%),
+        radial-gradient(circle at 80% 95%, rgba(27, 40, 69, 0.28), transparent 50%);
+    }
+
+    .font-mincho {
+      font-family: 'Shippori Mincho', 'Hiragino Mincho ProN', serif;
+    }
+
+    #app-shell {
+      width: 100%;
+      max-width: 460px;
+      height: 100dvh;
+      margin: 0 auto;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(180deg, #121018 0%, #0B0B0F 100%);
+      box-shadow: 0 0 44px rgba(0, 0, 0, 0.9);
+      border-left: 1px solid rgba(232, 212, 176, 0.1);
+      border-right: 1px solid rgba(232, 212, 176, 0.1);
+      padding-top: var(--safe-top);
+      padding-bottom: var(--safe-bottom);
+      overflow: hidden;
+    }
+
+    /* Seigaiha (青海波) subtle traditional pattern */
+    .seigaiha-bg {
+      background-color: #0E0D13;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='24' viewBox='0 0 48 24'%3E%3Cg fill='none' stroke='%23E5B94B' stroke-opacity='0.065' stroke-width='1'%3E%3Ccircle cx='24' cy='24' r='22'/%3E%3Ccircle cx='24' cy='24' r='16'/%3E%3Ccircle cx='24' cy='24' r='10'/%3E%3Ccircle cx='0' cy='24' r='22'/%3E%3Ccircle cx='0' cy='24' r='16'/%3E%3Ccircle cx='48' cy='24' r='22'/%3E%3Ccircle cx='48' cy='24' r='16'/%3E%3Ccircle cx='24' cy='12' r='22'/%3E%3Ccircle cx='24' cy='12' r='16'/%3E%3Ccircle cx='24' cy='12' r='10'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    /* Noren (暖簾) Slit Strip */
+    .noren-strip {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 3px;
+      height: 7px;
+      width: 100%;
+      padding: 0 4px;
+      background: #0B0B0F;
+      flex-shrink: 0;
+    }
+    .noren-strip > span {
+      display: block;
+      height: 100%;
+      background: linear-gradient(180deg, #1B2845 0%, #24365C 100%);
+      border-bottom: 1.5px solid rgba(229, 185, 75, 0.45);
+      border-radius: 0 0 3px 3px;
+    }
+    .noren-strip > span:nth-child(3) {
+      background: linear-gradient(180deg, #B52A1E 0%, #D93829 100%);
+    }
+
+    /* Hinoki Wood Grain Sushi Geta */
+    .hinoki-geta {
+      background:
+        repeating-linear-gradient(90deg, rgba(139, 94, 42, 0.08) 0px, rgba(139, 94, 42, 0.08) 2px, transparent 2px, transparent 10px),
+        linear-gradient(180deg, #F0DEC0 0%, #DFC397 48%, #C4A06E 100%);
+      border-top: 2px solid #FFF4DE;
+      border-bottom: 3px solid #7C582B;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.78);
+    }
+
+    /* Kifuda (お品書き木札風) Hand Card */
+    .kifuda-card {
+      position: relative;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #211D29 0%, #14121B 100%);
+      border: 1.5px solid rgba(232, 212, 176, 0.24);
+      box-shadow: inset 0 1px 0 rgba(255, 244, 222, 0.08), 0 4px 12px rgba(0, 0, 0, 0.4);
+      transition: transform 0.14s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      cursor: pointer;
+    }
+    .kifuda-card::before {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border: 1px solid rgba(232, 212, 176, 0.08);
+      border-radius: 7px;
+      pointer-events: none;
+    }
+    .kifuda-card.selected {
+      border-color: #E5B94B;
+      background: linear-gradient(180deg, #2D2419 0%, #1A1512 100%);
+      box-shadow: 0 0 0 2px rgba(229, 185, 75, 0.3), 0 8px 20px rgba(0, 0, 0, 0.55);
+      transform: translateY(-3px);
+    }
+    .kifuda-card:active { transform: scale(0.97); }
+
+    /* Utility Header Buttons */
+    .util-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(232, 212, 176, 0.08);
+      border: 1px solid rgba(232, 212, 176, 0.18);
+      color: #F0E6D2;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .util-btn:active { transform: scale(0.94); }
+    .util-btn.active {
+      background: rgba(229, 185, 75, 0.2);
+      border-color: rgba(229, 185, 75, 0.6);
+      color: #F7DC88;
+    }
+    .util-btn.muted {
+      opacity: 0.5;
+      color: #9CA3AF;
+    }
+
+    .screen {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+    .screen.active { display: flex; }
+
+    .scroll-y {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .scroll-y::-webkit-scrollbar { width: 4px; }
+    .scroll-y::-webkit-scrollbar-thumb {
+      background: rgba(232, 212, 176, 0.2);
+      border-radius: 4px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #D93829 0%, #9E1F15 100%);
+      color: #FFF;
+      font-weight: 800;
+      border: 1px solid rgba(255, 185, 165, 0.35);
+      box-shadow: 0 6px 18px rgba(217, 56, 41, 0.38);
+      transition: transform 0.12s ease, opacity 0.15s ease;
+      cursor: pointer;
+    }
+    .btn-primary:active:not(:disabled) { transform: scale(0.97); }
+    .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #F0C95A 0%, #C69324 100%);
+      color: #161108;
+      font-weight: 900;
+      border: 1px solid rgba(255, 244, 200, 0.65);
+      box-shadow: 0 6px 18px rgba(229, 185, 75, 0.3);
+      transition: transform 0.12s ease;
+      cursor: pointer;
+    }
+    .btn-gold:active:not(:disabled) { transform: scale(0.97); }
+    .btn-gold:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; }
+
+    .btn-ghost {
+      background: rgba(232, 212, 176, 0.07);
+      color: #F0E6D2;
+      font-weight: 700;
+      border: 1px solid rgba(232, 212, 176, 0.16);
+      transition: transform 0.12s ease, background 0.15s ease;
+      cursor: pointer;
+    }
+    .btn-ghost:active:not(:disabled) { transform: scale(0.97); background: rgba(232, 212, 176, 0.14); }
+
+    /* Game 4 Zones (100dvh fixed) */
+    #screen-game { overflow: hidden; }
+    .zone-a { height: 13%; min-height: 70px; }
+    .zone-b { height: 44%; min-height: 196px; }
+    .zone-c { height: 18%; min-height: 82px; }
+    .zone-d { height: 25%; min-height: 118px; }
+
+    #seesaw-pivot {
+      transform-origin: 50% 88%;
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+    #seesaw-pivot.shaking { animation: plateShake 0.1s infinite; }
+    #seesaw-pivot.collapsed-left {
+      transition: transform 0.65s cubic-bezier(0.55, 0.055, 0.675, 0.19);
+      transform: rotate(-52deg) translate(-35px, 28px) !important;
+    }
+    #seesaw-pivot.collapsed-right {
+      transition: transform 0.65s cubic-bezier(0.55, 0.055, 0.675, 0.19);
+      transform: rotate(52deg) translate(35px, 28px) !important;
+    }
+
+    @keyframes plateShake {
+      0% { transform: translate(0, 0) rotate(var(--tilt-deg, 0deg)); }
+      25% { transform: translate(-3px, 1px) rotate(calc(var(--tilt-deg, 0deg) - 1.5deg)); }
+      50% { transform: translate(3px, -1px) rotate(calc(var(--tilt-deg, 0deg) + 1.5deg)); }
+      75% { transform: translate(-2px, -1px) rotate(calc(var(--tilt-deg, 0deg) - 1deg)); }
+      100% { transform: translate(0, 0) rotate(var(--tilt-deg, 0deg)); }
+    }
+
+    @keyframes sushiDropIn {
+      0% { opacity: 0; transform: translateY(-95px) scale(1.12); }
+      70% { opacity: 1; transform: translateY(4px) scale(0.97); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .sushi-drop-anim { animation: sushiDropIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    @keyframes sushiScatter {
+      0% { opacity: 1; transform: translate(0, 0) rotate(0deg); }
+      100% { opacity: 0; transform: translate(var(--sx, 60px), var(--sy, 140px)) rotate(var(--sr, 95deg)); }
+    }
+    .sushi-scatter { animation: sushiScatter 0.7s ease-in forwards; }
+
+    @keyframes popupFloat {
+      0% { opacity: 0; transform: translate(-50%, 8px) scale(0.85); }
+      16% { opacity: 1; transform: translate(-50%, -6px) scale(1.06); }
+      82% { opacity: 1; transform: translate(-50%, -18px) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -32px) scale(0.95); }
+    }
+    .event-popup {
+      position: absolute;
+      left: 50%;
+      top: 24%;
+      z-index: 40;
+      pointer-events: none;
+      white-space: nowrap;
+      animation: popupFloat 1.25s ease-out forwards;
+    }
+
+    @keyframes timerDanger {
+      0%, 100% { background-color: #EF4444; box-shadow: 0 0 12px rgba(239, 68, 68, 0.9); }
+      50% { background-color: #FCA5A5; box-shadow: 0 0 18px rgba(252, 165, 165, 1); }
+    }
+    .timer-danger { animation: timerDanger 0.45s infinite; }
+
+    @keyframes norenDrop {
+      0% { transform: translateY(-100%); opacity: 0.4; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+    .noren-curtain { animation: norenDrop 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    /* Lane Button */
+    .lane-btn {
+      position: relative;
+      border-radius: 10px;
+      background: linear-gradient(180deg, rgba(232, 212, 176, 0.1) 0%, rgba(232, 212, 176, 0.04) 100%);
+      border: 1.5px solid rgba(232, 212, 176, 0.22);
+      transition: all 0.14s ease;
+      cursor: pointer;
+    }
+    .lane-btn:active:not(:disabled) { transform: scale(0.95); }
+    .lane-btn.locked {
+      background: rgba(12, 11, 16, 0.85);
+      border-color: rgba(255, 255, 255, 0.07);
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+    .lane-btn.reserved {
+      background: linear-gradient(180deg, rgba(217, 56, 41, 0.3) 0%, rgba(130, 24, 16, 0.28) 100%);
+      border-color: #FF5B4A;
+      box-shadow: 0 0 12px rgba(217, 56, 41, 0.5);
+    }
+
+    /* Overlays: strictly non-blocking when hidden */
+    .modal-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 60;
+      background: rgba(6, 5, 9, 0.84);
+      backdrop-filter: blur(6px);
+      display: none;
+      pointer-events: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-overlay.open {
+      display: flex;
+      pointer-events: auto;
+    }
+
+    #noren-overlay.hidden,
+    #privacy-cover.hidden {
+      display: none !important;
+      pointer-events: none !important;
+    }
+
+    #toast {
+      position: absolute;
+      left: 50%;
+      bottom: calc(18px + var(--safe-bottom));
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(24, 21, 30, 0.96);
+      border: 1px solid rgba(229, 185, 75, 0.6);
+      color: #FFF8EB;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      white-space: nowrap;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div id="app-shell">
+    <!-- Unified Top Utility Bar -->
+    <header id="top-bar" class="flex items-center justify-between px-3 py-2 border-b border-[#E8D4B0]/15 bg-[#0D0C12]/95 shrink-0 z-30">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-6 h-6 rounded-md bg-gradient-to-br from-[#D93829] to-[#7F1710] flex items-center justify-center border border-amber-300/50 shrink-0 shadow">
+          <span class="text-[12px] font-mincho font-extrabold text-amber-200 leading-none">鮨</span>
+        </div>
+        <div class="leading-tight truncate">
+          <div class="text-[12px] font-black tracking-wider text-[#F7F1E3]">SUSHI DOUBT</div>
+          <div id="conn-badge" class="text-[10px] font-bold text-amber-300 flex items-center gap-1">
+            <span id="conn-dot" class="inline-block w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+            <span id="conn-text">接続中...</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1 shrink-0">
+        <button id="btn-bgm-toggle" class="util-btn active" type="button" title="BGM切替">BGM</button>
+        <button id="btn-se-toggle" class="util-btn active" type="button" title="SE切替">SE</button>
+        <button id="btn-sound-modal" class="util-btn" type="button" title="サウンド設定">⚙</button>
+        <button id="btn-rules-modal" class="util-btn" type="button" title="ルール＆ネタ図鑑">ルール</button>
+        <button id="btn-game-menu" class="util-btn hidden" type="button" title="メニュー">≡</button>
+      </div>
+    </header>
+
+    <!-- Noren Decorative Strip -->
+    <div class="noren-strip" aria-hidden="true">
+      <span></span><span></span><span></span><span></span><span></span>
+    </div>
+
+    <!-- SCREEN 1: LOBBY / TITLE -->
+    <section id="screen-lobby" class="screen active scroll-y seigaiha-bg px-4 py-3">
+      <!-- Resume Banner -->
+      <div id="resume-banner" class="hidden mb-3 p-2.5 rounded-xl bg-amber-500/15 border border-amber-400/50 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="text-[11px] font-bold text-amber-300">進行中の部屋があります</div>
+          <div id="resume-room-label" class="text-xs font-black text-white truncate">ルーム: ----</div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btn-resume-room" type="button" class="px-3 py-1.5 rounded-lg bg-amber-400 text-black text-xs font-black">復帰</button>
+          <button id="btn-dismiss-resume" type="button" class="w-7 h-7 rounded-lg bg-white/10 text-gray-300 text-xs font-bold">×</button>
+        </div>
+      </div>
+
+      <!-- Hero Title -->
+      <div id="lobby-hero" class="text-center pt-1 pb-3">
+        <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#1B2845]/80 border border-[#E5B94B]/45 text-[10px] font-bold text-[#F6DF9B] mb-2">
+          <span>江戸前四人戦</span>
+          <span class="opacity-50">|</span>
+          <span>職人3人 vs スパイ1人</span>
+        </div>
+        <h1 class="text-3xl font-mincho font-extrabold tracking-widest text-[#FFF7E8] drop-shadow">
+          SUSHI <span class="text-[#E84435]">DOUBT</span>
+        </h1>
+        <p class="text-xs font-mincho text-[#E8D4B0] font-bold mt-0.5 tracking-wider">寿司バランス × 正体隠匿ゲーム</p>
+      </div>
+
+      <!-- Mode Switch Tabs (ONLY オンライン / オフライン) -->
+      <div id="mode-tabs" class="grid grid-cols-2 p-1 rounded-xl bg-black/45 border border-[#E8D4B0]/20 mb-3">
+        <button id="tab-online" type="button" class="py-2 rounded-lg text-xs font-black bg-[#D93829] text-white shadow transition">オンライン</button>
+        <button id="tab-offline" type="button" class="py-2 rounded-lg text-xs font-black text-gray-400 transition">オフライン</button>
+      </div>
+
+      <!-- ONLINE PANEL -->
+      <div id="panel-online" class="space-y-3">
+        <div id="online-entry" class="space-y-3">
+          <div class="p-3.5 rounded-2xl bg-[#16141D]/95 border border-[#E8D4B0]/18 space-y-3">
+            <div>
+              <label for="input-player-name" class="block text-[11px] font-bold text-[#E8D4B0]/80 mb-1">プレイヤー名</label>
+              <input id="input-player-name" type="text" maxlength="10" placeholder="名前を入力"
+                class="w-full px-3 py-2.5 rounded-xl bg-black/55 border border-[#E8D4B0]/20 text-sm font-bold text-white placeholder-gray-500 focus:outline-none focus:border-amber-400" />
+            </div>
+            <button id="btn-create-room" type="button" class="w-full py-3 rounded-xl btn-primary text-sm tracking-wide">
+              新しい部屋を作る（4人戦）
+            </button>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-[#16141D]/95 border border-[#E8D4B0]/18 space-y-2.5">
+            <label for="input-room-code" class="block text-[11px] font-bold text-[#E8D4B0]/80">4桁ルームコードで参加</label>
+            <div class="flex gap-2">
+              <input id="input-room-code" type="text" maxlength="4" placeholder="例: A7K2"
+                class="flex-1 px-3 py-2.5 rounded-xl bg-black/55 border border-[#E8D4B0]/20 text-center text-base font-black tracking-[0.25em] uppercase text-amber-300 placeholder-gray-600 focus:outline-none focus:border-amber-400" />
+              <button id="btn-join-room" type="button" class="px-5 py-2.5 rounded-xl btn-gold text-sm">参加</button>
+            </div>
+          </div>
+
+          <div id="online-offline-notice" class="hidden p-3 rounded-xl bg-red-950/55 border border-red-500/40 text-[11px] text-red-200 leading-relaxed">
+            現在サーバーに接続できません。「オフライン」タブから1台テストモードで全機能をプレイできます。
+          </div>
+        </div>
+
+        <!-- Waiting Room -->
+        <div id="online-waiting" class="hidden space-y-3">
+          <div class="p-4 rounded-2xl bg-[#16141D] border border-amber-400/40 text-center space-y-2">
+            <div class="text-[11px] font-bold text-[#E8D4B0]/80">ルームコード</div>
+            <div id="waiting-room-code" class="text-3xl font-black tracking-[0.28em] text-amber-300">----</div>
+            <div class="flex gap-2 justify-center pt-1">
+              <button id="btn-copy-invite" type="button" class="px-3.5 py-1.5 rounded-lg bg-white/10 border border-white/15 text-xs font-bold text-white active:scale-95">
+                招待URLをコピー
+              </button>
+              <button id="btn-leave-room" type="button" class="px-3.5 py-1.5 rounded-lg bg-red-500/15 border border-red-500/30 text-xs font-bold text-red-300 active:scale-95">
+                退出
+              </button>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-[#16141D] border border-[#E8D4B0]/18">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-[#E8D4B0]">参加メンバー</span>
+              <span id="waiting-count" class="text-xs font-black text-amber-300">0 / 4人</span>
+            </div>
+            <div id="waiting-player-list" class="space-y-2"></div>
+          </div>
+
+          <button id="btn-start-online" type="button" disabled class="w-full py-3.5 rounded-xl btn-primary text-sm">
+            4人揃うと開始できます
+          </button>
+          <div id="waiting-guest-msg" class="hidden text-center text-xs font-bold text-gray-400 py-2">
+            ホストのゲーム開始を待っています...
+          </div>
+        </div>
+      </div>
+
+      <!-- OFFLINE PANEL -->
+      <div id="panel-offline" class="hidden space-y-3">
+        <div class="p-3.5 rounded-2xl bg-[#16141D]/95 border border-[#E8D4B0]/18 space-y-2.5">
+          <div class="text-xs font-bold text-amber-300">4人のプレイヤー名（1台回しプレイ）</div>
+          <div class="grid grid-cols-2 gap-2">
+            <input id="off-name-0" type="text" maxlength="10" value="職人A" placeholder="プレイヤー1"
+              class="px-2.5 py-2 rounded-lg bg-black/55 border border-[#E8D4B0]/20 text-xs font-bold text-white focus:outline-none focus:border-amber-400" />
+            <input id="off-name-1" type="text" maxlength="10" value="職人B" placeholder="プレイヤー2"
+              class="px-2.5 py-2 rounded-lg bg-black/55 border border-[#E8D4B0]/20 text-xs font-bold text-white focus:outline-none focus:border-amber-400" />
+            <input id="off-name-2" type="text" maxlength="10" value="職人C" placeholder="プレイヤー3"
+              class="px-2.5 py-2 rounded-lg bg-black/55 border border-[#E8D4B0]/20 text-xs font-bold text-white focus:outline-none focus:border-amber-400" />
+            <input id="off-name-3" type="text" maxlength="10" value="職人D" placeholder="プレイヤー4"
+              class="px-2.5 py-2 rounded-lg bg-black/55 border border-[#E8D4B0]/20 text-xs font-bold text-white focus:outline-none focus:border-amber-400" />
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-[#16141D]/95 border border-[#E8D4B0]/18 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-xs font-bold text-white">覗き見防止カバー</div>
+              <div class="text-[10px] text-gray-400">交代時に確認画面を挟む</div>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input id="off-privacy-toggle" type="checkbox" class="sr-only peer" />
+              <div class="w-10 h-5 bg-white/15 rounded-full peer peer-checked:bg-[#D93829] after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5"></div>
+            </label>
+          </div>
+
+          <div class="flex items-center justify-between pt-2 border-t border-white/10">
+            <div>
+              <div class="text-xs font-bold text-white">制限時間</div>
+              <div class="text-[10px] text-gray-400">テスト用に7秒制限も選択可</div>
+            </div>
+            <select id="off-timer-select" class="px-2.5 py-1.5 rounded-lg bg-black/60 border border-[#E8D4B0]/20 text-xs font-bold text-amber-300 focus:outline-none">
+              <option value="0" selected>制限時間なし</option>
+              <option value="7">7秒テスト</option>
+            </select>
+          </div>
+        </div>
+
+        <button id="btn-start-offline" type="button" class="w-full py-3.5 rounded-xl btn-primary text-sm tracking-wide">
+          オフラインで対局開始
+        </button>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: ROLE REVEAL -->
+    <section id="screen-role" class="screen items-center justify-center px-5 py-4 seigaiha-bg">
+      <div class="w-full max-w-sm p-5 rounded-3xl bg-[#16141D] border border-[#E8D4B0]/25 text-center space-y-4 shadow-2xl">
+        <div id="role-player-badge" class="inline-block px-3.5 py-1 rounded-full bg-[#1B2845] border border-[#E5B94B]/35 text-xs font-bold text-[#F6DF9B]">
+          あなたの正体
+        </div>
+        <div id="role-icon-wrap" class="w-24 h-24 mx-auto rounded-full flex items-center justify-center border-2"></div>
+        <div>
+          <div id="role-title" class="text-2xl font-mincho font-extrabold tracking-widest">寿司職人</div>
+          <div id="role-subtitle" class="text-xs font-bold text-amber-300 mt-1">協力して高さ34以上を目指せ！</div>
+        </div>
+        <div id="role-desc" class="p-3 rounded-xl bg-black/45 border border-[#E8D4B0]/15 text-xs text-gray-200 leading-relaxed text-left space-y-1.5"></div>
+        <button id="btn-role-confirm" type="button" class="w-full py-3 rounded-xl btn-gold text-sm">
+          確認した（次へ）
+        </button>
+        <div id="role-auto-hint" class="text-[10px] text-gray-400"></div>
+      </div>
+    </section>
+
+    <!-- SCREEN 3 & 4: MAIN GAME (PLOT / DROP) - 100dvh FIXED -->
+    <section id="screen-game" class="screen">
+      <!-- ZONE A: Top HUD (~13%) -->
+      <div class="zone-a px-3 pt-1.5 pb-1 flex flex-col justify-between border-b border-[#E8D4B0]/15 bg-[#12101A]/95 shrink-0">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span id="hud-turn" class="px-2 py-0.5 rounded-md bg-[#D93829]/35 border border-[#E84435]/60 text-[11px] font-black text-amber-100 shrink-0">T1/4</span>
+            <span id="hud-phase-banner" class="text-xs font-black text-[#FFF7E8] truncate">ネタを置け！ 0/4人</span>
+          </div>
+          <div id="hud-role-pill" class="px-2 py-0.5 rounded-full text-[10px] font-black border shrink-0"></div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span class="text-[10px] font-bold text-[#E8D4B0] shrink-0">高さ <span id="hud-height-val" class="text-xs font-black text-white">0</span>/34</span>
+          <div class="flex-1 h-2 rounded-full bg-white/10 overflow-hidden">
+            <div id="hud-height-bar" class="h-full rounded-full bg-gradient-to-r from-amber-500 to-lime-400 transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <span id="hud-timer-text" class="text-[11px] font-black text-amber-200 w-9 text-right shrink-0">--</span>
+        </div>
+
+        <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+          <div id="hud-timer-bar" class="h-full rounded-full bg-amber-400 transition-all duration-100" style="width: 100%"></div>
+        </div>
+      </div>
+
+      <!-- ZONE B: Seesaw Stage & Tilt Gauge (~44%) -->
+      <div class="zone-b relative flex flex-col justify-between px-3 py-1.5 overflow-hidden seigaiha-bg">
+        <!-- Tilt Meter (Weight-based, limit 20) -->
+        <div class="shrink-0 space-y-0.5 z-20">
+          <div class="flex items-center justify-between text-[10px] font-black">
+            <span class="text-red-400">左20</span>
+            <span id="tilt-readout" class="text-[#FFF7E8]">傾き 0 / 20（安定）</span>
+            <span class="text-red-400">右20</span>
+          </div>
+          <div class="relative h-3 rounded-full bg-black/75 border border-[#E8D4B0]/25 overflow-hidden">
+            <div class="absolute inset-y-0 left-0 w-[20%] bg-red-600/35"></div>
+            <div class="absolute inset-y-0 right-0 w-[20%] bg-red-600/35"></div>
+            <div class="absolute inset-y-0 left-1/2 w-0.5 -ml-[1px] bg-white/40 z-10"></div>
+            <div id="tilt-bar-fill" class="absolute inset-y-0 bg-emerald-400 transition-all duration-300" style="left: 50%; width: 0%;"></div>
+            <div id="tilt-dot" class="absolute top-1/2 w-2.5 h-2.5 -mt-[5px] -ml-[5px] rounded-full bg-white border-2 border-black shadow transition-all duration-300 z-20" style="left: 50%;"></div>
+          </div>
+        </div>
+
+        <div id="popup-layer" class="absolute inset-0 pointer-events-none z-30"></div>
+
+        <!-- Seesaw Hinoki Sushi Geta (4 Lanes, NO numeric labels) -->
+        <div class="relative flex-1 flex flex-col items-center justify-end pb-1">
+          <div id="seesaw-pivot" class="w-full max-w-[390px] relative flex flex-col items-center">
+            <!-- 4 Lane Stacks -->
+            <div id="sushi-stacks" class="w-full grid grid-cols-4 gap-2 px-3 items-end h-[122px]">
+              <div class="lane-stack flex flex-col-reverse items-center justify-start h-full" data-lane="-2"></div>
+              <div class="lane-stack flex flex-col-reverse items-center justify-start h-full" data-lane="-1"></div>
+              <div class="lane-stack flex flex-col-reverse items-center justify-start h-full" data-lane="1"></div>
+              <div class="lane-stack flex flex-col-reverse items-center justify-start h-full" data-lane="2"></div>
+            </div>
+
+            <!-- Sasa Leaf Trim -->
+            <div class="w-[94%] h-1.5 rounded-t-full bg-gradient-to-r from-[#2E5E2A] via-[#558B2F] to-[#2E5E2A] opacity-90 -mb-0.5"></div>
+
+            <!-- Hinoki Wooden Sushi Geta -->
+            <div class="hinoki-geta w-full h-5 rounded-md relative flex items-center justify-around px-4">
+              <span class="text-[9px] font-black text-[#5C3D19]">左端</span>
+              <span class="text-[9px] font-black text-[#5C3D19]">左</span>
+              <span class="text-[9px] font-black text-[#5C3D19]">右</span>
+              <span class="text-[9px] font-black text-[#5C3D19]">右端</span>
+            </div>
+            <!-- Geta Legs -->
+            <div class="w-[70%] flex justify-between px-4">
+              <div class="w-4 h-2 bg-[#A67C46] rounded-b-sm border-x border-b border-[#5C3D19]"></div>
+              <div class="w-4 h-2 bg-[#A67C46] rounded-b-sm border-x border-b border-[#5C3D19]"></div>
+            </div>
+          </div>
+
+          <!-- Fulcrum -->
+          <div class="w-0 h-0 border-l-[13px] border-r-[13px] border-b-[13px] border-l-transparent border-r-transparent border-b-[#E5B94B]/85 -mt-0.5"></div>
+          <div class="w-28 h-1.5 rounded-full bg-[#E8D4B0]/15"></div>
+        </div>
+
+        <!-- Noren Closing Overlay -->
+        <div id="noren-overlay" class="hidden absolute inset-0 z-40 flex flex-col items-center justify-center bg-black/78">
+          <div class="noren-curtain w-[90%] rounded-b-2xl bg-gradient-to-b from-[#9E1F15] to-[#63100B] border-2 border-[#E5B94B]/80 shadow-2xl py-6 px-4 text-center">
+            <div id="noren-kamon" class="text-xs font-mincho font-bold tracking-[0.35em] text-amber-300 mb-1">本日営業終了</div>
+            <div id="noren-title" class="text-4xl font-mincho font-extrabold tracking-[0.25em] text-white drop-shadow">閉 店</div>
+            <div id="noren-sub" class="text-xs font-bold text-amber-100 mt-2">皿が崩壊した！犯人を捜せ！</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ZONE C: 4-Lane Selection Bar (~18%) -->
+      <div class="zone-c px-2.5 py-1.5 border-t border-[#E8D4B0]/18 bg-[#13111B] flex flex-col justify-between shrink-0">
+        <div class="flex items-center justify-between px-0.5">
+          <span id="zone-c-label" class="text-[10px] font-bold text-[#E8D4B0]/80">置くレーンをタップ（即予約・変更可）</span>
+          <button id="btn-offline-next" type="button" class="hidden px-2.5 py-0.5 rounded-md bg-amber-400 text-black text-[10px] font-black shadow active:scale-95">
+            決定して次へ ▶
+          </button>
+        </div>
+        <div id="lane-bar" class="grid grid-cols-4 gap-2 flex-1 mt-1"></div>
+      </div>
+
+      <!-- ZONE D: Hand Cards (~25%) -->
+      <div class="zone-d px-2.5 py-2 border-t border-[#E8D4B0]/15 bg-[#0D0C12] flex flex-col justify-center shrink-0">
+        <div id="hand-cards" class="grid grid-cols-2 gap-2 h-full"></div>
+        <div id="drop-status-box" class="hidden h-full rounded-xl bg-[#16141F] border border-[#E5B94B]/40 flex flex-col items-center justify-center px-3 text-center">
+          <div id="drop-step-badge" class="text-[10px] font-bold text-amber-300">落下中...</div>
+          <div id="drop-step-text" class="text-sm font-black text-white mt-0.5">誰かのネタが落ちてくる！</div>
+          <div id="drop-witness-line" class="hidden mt-1 px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/60 text-[11px] font-black text-amber-200"></div>
+        </div>
+      </div>
+
+      <!-- Return to Result Floating Button -->
+      <div id="board-inspect-bar" class="hidden absolute bottom-3 inset-x-4 z-50">
+        <button id="btn-back-to-result" type="button" class="w-full py-3 rounded-xl btn-gold text-sm shadow-2xl">
+          最終リザルトへ戻る
+        </button>
+      </div>
+    </section>
+
+    <!-- SCREEN 5: CLOSING MEETING (FULL TURN LOGS + WITNESS + VOTING) -->
+    <section id="screen-meeting" class="screen scroll-y px-3.5 py-3 space-y-3 seigaiha-bg">
+      <div class="p-3 rounded-2xl bg-gradient-to-r from-[#2E1315] to-[#1B2845]/90 border border-[#E5B94B]/40 flex items-center justify-between gap-2">
+        <div>
+          <div class="text-[10px] font-mincho font-bold text-amber-300 tracking-widest">閉店会議 — スパイを追放せよ</div>
+          <div id="meeting-reason" class="text-sm font-black text-white mt-0.5">皿が崩壊しました</div>
+        </div>
+        <div class="text-right shrink-0">
+          <div class="text-[10px] font-bold text-gray-300">残り時間</div>
+          <div id="meeting-timer" class="text-lg font-black text-amber-300 leading-none">90s</div>
+        </div>
+      </div>
+
+      <!-- All-Turn Drop Log -->
+      <div class="p-3 rounded-2xl bg-[#16141D]/95 border border-[#E8D4B0]/25 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-mincho font-extrabold text-amber-300 tracking-wide">📜 全ターン 落下ログ（目撃＆自分の手）</span>
+          <span class="text-[10px] font-bold text-[#E8D4B0]/70">👀＝目撃済</span>
+        </div>
+        <div id="meeting-all-logs" class="space-y-2 max-h-[34dvh] overflow-y-auto pr-0.5"></div>
+      </div>
+
+      <!-- Voting Card -->
+      <div class="p-3.5 rounded-2xl bg-[#16141D]/95 border border-[#E8D4B0]/20 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <div id="vote-voter-label" class="text-xs font-black text-white">スパイだと思う人に投票</div>
+          <div id="vote-progress" class="text-[11px] font-bold text-amber-300">0/4人 投票済</div>
+        </div>
+
+        <div id="vote-candidates" class="space-y-2"></div>
+
+        <button id="btn-confirm-vote" type="button" disabled class="w-full py-3 rounded-xl btn-primary text-sm">
+          投票対象を選んでください
+        </button>
+
+        <div class="text-[10px] text-center text-gray-400 font-bold">
+          ※最多票のプレイヤーを追放します。同票（2vs2や1票ずつ）の場合はスパイの勝利！
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 6: FINAL RESULT -->
+    <section id="screen-result" class="screen scroll-y px-3.5 py-3 space-y-3 seigaiha-bg">
+      <div id="result-banner" class="p-4 rounded-2xl border text-center space-y-1.5">
+        <div id="result-kicker" class="text-[11px] font-mincho font-bold tracking-widest uppercase">GAME SET</div>
+        <div id="result-headline" class="text-2xl font-mincho font-extrabold text-white">職人の勝利！</div>
+        <div id="result-sub" class="text-xs font-bold text-gray-200"></div>
+      </div>
+
+      <div class="p-3.5 rounded-2xl bg-[#16141D] border border-[#E8D4B0]/20 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-gray-400">スパイの正体</span>
+          <span id="result-spy-name" class="px-3 py-1 rounded-full bg-red-600/25 border border-red-500/50 text-xs font-black text-red-300">---</span>
+        </div>
+        <div id="result-vote-box" class="hidden pt-2 border-t border-white/10 space-y-1">
+          <div class="text-[11px] font-bold text-gray-400">投票結果</div>
+          <div id="result-vote-details" class="text-xs text-gray-200 space-y-1"></div>
+        </div>
+      </div>
+
+      <div class="p-3.5 rounded-2xl bg-[#16141D] border border-[#E8D4B0]/20 space-y-2">
+        <div class="text-xs font-mincho font-extrabold text-amber-300">全ターン ネタばらし一覧</div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-[11px] text-left border-collapse">
+            <thead>
+              <tr class="border-b border-white/15 text-gray-400">
+                <th class="py-1.5 pr-1">T</th>
+                <th class="py-1.5 px-1">プレイヤー</th>
+                <th class="py-1.5 px-1">ネタ</th>
+                <th class="py-1.5 px-1">レーン</th>
+                <th class="py-1.5 pl-1 text-right">傾き</th>
+              </tr>
+            </thead>
+            <tbody id="result-log-tbody" class="divide-y divide-white/5"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 pb-1">
+        <button id="btn-inspect-board" type="button" class="py-3 rounded-xl btn-ghost text-xs">盤面を確認</button>
+        <button id="btn-result-title" type="button" class="py-3 rounded-xl btn-ghost text-xs">タイトルへ戻る</button>
+      </div>
+      <button id="btn-rematch" type="button" class="w-full py-3.5 rounded-xl btn-gold text-sm mb-2">
+        もう一度遊ぶ（リマッチ）
+      </button>
+    </section>
+
+    <!-- PRIVACY COVER OVERLAY (OFFLINE MODE) -->
+    <div id="privacy-cover" class="hidden absolute inset-0 z-50 bg-[#09080C] flex flex-col items-center justify-center p-6 text-center space-y-5">
+      <div class="w-16 h-16 rounded-2xl bg-[#D93829]/20 border border-[#E5B94B]/50 flex items-center justify-center text-3xl">🍣</div>
+      <div>
+        <div class="text-xs font-bold text-gray-400">端末を渡してください</div>
+        <div id="privacy-player-name" class="text-2xl font-mincho font-extrabold text-amber-300 mt-1">〇〇さんの番です</div>
+        <div id="privacy-phase-hint" class="text-xs text-gray-300 mt-1">タップして画面を表示</div>
+      </div>
+      <button id="btn-privacy-open" type="button" class="px-8 py-3.5 rounded-xl btn-primary text-sm">
+        画面を表示する
+      </button>
+    </div>
+
+    <!-- MODAL 1: RULES & SUSHI ENCYCLOPEDIA -->
+    <div id="modal-rules" class="modal-overlay">
+      <div class="w-full max-w-[420px] max-h-[85dvh] rounded-2xl bg-[#16141D] border border-[#E8D4B0]/25 flex flex-col overflow-hidden shadow-2xl">
+        <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between">
+          <h2 class="text-sm font-mincho font-extrabold text-amber-300">お品書き（ルール ＆ ネタ図鑑）</h2>
+          <button type="button" class="modal-close w-7 h-7 rounded-lg bg-white/10 text-xs font-bold text-gray-300" data-close="modal-rules">✕</button>
+        </div>
+        <div class="p-4 scroll-y space-y-4 text-xs text-gray-200 leading-relaxed">
+          <div class="space-y-1.5">
+            <div class="font-mincho font-extrabold text-white text-sm">基本ルール（4人戦・全4ターン）</div>
+            <ul class="list-disc pl-4 space-y-1 text-gray-300">
+              <li><strong class="text-lime-300">職人（3人）</strong>：4ターン崩壊せず、合計高さ <strong class="text-white">34以上</strong> で完全勝利！</li>
+              <li><strong class="text-red-400">スパイ（1人）</strong>：皿を崩壊（左右どちらかに <strong class="text-white">20</strong> 傾く）させるか、高さ34未満に追い込め！</li>
+              <li><strong class="text-white">4レーン制（中央なし）</strong>：「左端」「左」「右」「右端」の4レーン。内側（左・右）は<strong class="text-white">重さ×1</strong>、端（左端・右端）は<strong class="text-white">重さ×2</strong>だけ傾く。</li>
+              <li><strong class="text-amber-300">担当外（持ち場ルール）</strong>：職人は毎ターン1レーンが「担当外」で置けない（3択）。スパイはルール無視で<strong>全4レーン自由</strong>＋<strong>手札3枚</strong>（職人は2枚）。</li>
+              <li><strong class="text-white">フチ激突</strong>：イクラ・車エビの移動で端からはみ出すと、端にとどまりさらにその方向へ重さ <strong class="text-red-300">3</strong> 傾く！</li>
+              <li><strong class="text-amber-200">毎ターン1個リアルタイム目撃</strong>：落下する4個のうち1個だけ名前が目撃される。</li>
+              <li><strong class="text-red-300">私語厳禁</strong>：調理中の相談・宣言は禁止。黙って握りに集中せよ！</li>
+            </ul>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="font-mincho font-extrabold text-amber-300 text-sm">閉店会議（最終決戦）</div>
+            <ul class="list-disc pl-4 space-y-1 text-gray-300">
+              <li><strong class="text-white">発生条件</strong>：途中で皿が崩壊（傾き20に到達）するか、4ターン終了時に合計高さが34未満だった場合に突入。</li>
+              <li><strong class="text-white">議論と投票</strong>：全ターンの落下ログ（自分の手はハイライト表示）と毎ターン1個の「目撃」情報を頼りに自由に議論し、スパイだと思う1人へ投票して追放する。</li>
+              <li><strong class="text-white">勝敗判定</strong>：スパイを追放できれば<strong class="text-lime-300">職人の逆転勝利</strong>！外した、または<strong class="text-red-400">同票（2vs2や1票ずつ）の場合はスパイの勝利</strong>。</li>
+            </ul>
+          </div>
+
+          <div class="space-y-2">
+            <div class="font-mincho font-extrabold text-white text-sm">寿司ネタ図鑑（全6種）</div>
+            <div id="rules-sushi-list" class="space-y-2"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL 2: SOUND SETTINGS -->
+    <div id="modal-sound" class="modal-overlay">
+      <div class="w-full max-w-[360px] rounded-2xl bg-[#16141D] border border-[#E8D4B0]/25 overflow-hidden shadow-2xl">
+        <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between">
+          <h2 class="text-sm font-mincho font-extrabold text-amber-300">サウンド設定</h2>
+          <button type="button" class="modal-close w-7 h-7 rounded-lg bg-white/10 text-xs font-bold text-gray-300" data-close="modal-sound">✕</button>
+        </div>
+        <div class="p-4 space-y-4">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs font-bold">
+              <span>江戸前BGM（対局中のみ再生）</span>
+              <span id="vol-bgm-label" class="text-amber-300">50%</span>
+            </div>
+            <input id="slider-bgm" type="range" min="0" max="100" value="50" class="w-full accent-[#E5B94B]" />
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs font-bold">
+              <span>SE（効果音）</span>
+              <span id="vol-se-label" class="text-amber-300">70%</span>
+            </div>
+            <input id="slider-se" type="range" min="0" max="100" value="70" class="w-full accent-[#D93829]" />
+          </div>
+
+          <button id="btn-test-se" type="button" class="w-full py-2.5 rounded-xl btn-ghost text-xs">
+            効果音をテスト再生（拍子木）
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL 3: IN-GAME MENU -->
+    <div id="modal-menu" class="modal-overlay">
+      <div class="w-full max-w-[320px] rounded-2xl bg-[#16141D] border border-[#E8D4B0]/25 overflow-hidden shadow-2xl">
+        <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between">
+          <h2 class="text-sm font-mincho font-extrabold text-white">メニュー</h2>
+          <button type="button" class="modal-close w-7 h-7 rounded-lg bg-white/10 text-xs font-bold text-gray-300" data-close="modal-menu">✕</button>
+        </div>
+        <div class="p-4 space-y-2.5">
+          <button id="btn-menu-restart" type="button" class="w-full py-3 rounded-xl btn-gold text-xs">
+            最初からリスタート
+          </button>
+          <button id="btn-menu-title" type="button" class="w-full py-3 rounded-xl bg-red-600/20 border border-red-500/40 text-red-300 font-black text-xs active:scale-95">
+            タイトルへ戻る
+          </button>
+          <button type="button" class="modal-close w-full py-2.5 rounded-xl btn-ghost text-xs" data-close="modal-menu">
+            閉じる
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast"></div>
+  </div>
+
+  <!-- Standard non-module script so UI bindings NEVER fail even in sandboxed/offline iframes -->
+  <script>
+    (function () {
+      "use strict";
+
+      /* =========================================================================
+         1. CONSTANTS & SUSHI DEFINITIONS (4-LANE / TARGET 34 / COLLAPSE 20)
+         ========================================================================= */
+      const FIREBASE_CONFIG = {
+        apiKey: "AIzaSyAFxx1hqIHzS1fLUXrnxUzCsKnyYku3VAA",
+        authDomain: "connect-hijack.firebaseapp.com",
+        projectId: "connect-hijack",
+        storageBucket: "connect-hijack.firebasestorage.app",
+        messagingSenderId: "1012853274084",
+        appId: "1:1012853274084:web:598aede95adcf2a47d83f1"
+      };
+
+      const ROOM_PREFIX = "SD-";
+      const MAX_TURNS = 4;
+      const TARGET_HEIGHT = 34;
+      const COLLAPSE_LIMIT = 20;
+      const EDGE_PENALTY = 3;
+      const WASABI_BOOST = 5;
+      const LANES = [-2, -1, 1, 2]; // 4-lane system (center 0 abolished)
+      const LANE_LABELS = { "-2": "左端", "-1": "左", "1": "右", "2": "右端" };
+      const LS_NAME_KEY = "sd_player_name";
+      const LS_RESUME_KEY = "sd_active_room";
+      const LS_AUDIO_KEY = "sd_audio_prefs";
+
+      const SUSHI_DATA = {
+        tamago: {
+          id: "tamago", name: "たまご", height: 1, weight: 1, rate: 30,
+          special: false, desc: "安定の土台。特殊効果なし。"
+        },
+        otoro: {
+          id: "otoro", name: "特上大トロ", height: 3, weight: 4, rate: 25,
+          special: false, desc: "高さ稼ぎ＆傾き相殺の主力（端で重さ8）。"
+        },
+        ikura: {
+          id: "ikura", name: "こぼれイクラ", height: 2, weight: 1, rate: 15,
+          special: true, desc: "直後に落ちるネタ1つを、傾き方向へ隣レーンへ1マス滑らせる。"
+        },
+        ebi: {
+          id: "ebi", name: "活き車エビ", height: 3, weight: 3, rate: 15,
+          special: true, desc: "指定レーンから左右どちらかの隣レーンへ1マス跳ねて着地（端からはみ出すとフチ激突）。"
+        },
+        wasabi: {
+          id: "wasabi", name: "山盛りわさび", height: 2, weight: 2, rate: 10,
+          special: true, desc: "着地後、傾き方向へさらに重さ5加速させる（0ならランダム方向）。"
+        },
+        yunomi: {
+          id: "yunomi", name: "大将の湯呑み", height: 0, weight: 5, rate: 5,
+          special: true, desc: "高さが増えない超重量の異物（端で重さ10）。"
+        }
+      };
+
+      const SUSHI_LIST = Object.values(SUSHI_DATA);
+
+      function formatTilt(val) {
+        if (val === 0) return "0";
+        return val < 0 ? ("左" + Math.abs(val)) : ("右" + val);
+      }
+
+      function formatTiltDelta(delta) {
+        if (delta === 0) return "±0";
+        return delta < 0 ? ("左+" + Math.abs(delta)) : ("右+" + delta);
+      }
+
+      /* =========================================================================
+         2. SVG ARTWORK GENERATOR
+         ========================================================================= */
+      function getSushiSVG(id, size) {
+        const s = size || 44;
+        const svgs = {
+          tamago: `<svg width="${s}" height="${s}" viewBox="0 0 64 64" fill="none">
+            <rect x="10" y="34" width="44" height="16" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+            <rect x="8" y="20" width="48" height="18" rx="6" fill="#FACC15" stroke="#CA8A04" stroke-width="2"/>
+            <rect x="26" y="19" width="12" height="32" rx="2" fill="#1E293B"/>
+            <path d="M14 25H22M42 25H50" stroke="#FEF08A" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>`,
+          otoro: `<svg width="${s}" height="${s}" viewBox="0 0 64 64" fill="none">
+            <rect x="12" y="35" width="40" height="15" rx="7" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+            <path d="M6 34C6 22 18 16 32 16C46 16 58 22 58 34C58 39 52 41 32 41C12 41 6 39 6 34Z" fill="#EF4444" stroke="#991B1B" stroke-width="2"/>
+            <path d="M16 22L24 37M26 19L34 38M38 19L45 37M48 23L52 34" stroke="#FECACA" stroke-width="2.5" stroke-linecap="round" opacity="0.85"/>
+          </svg>`,
+          ikura: `<svg width="${s}" height="${s}" viewBox="0 0 64 64" fill="none">
+            <rect x="11" y="24" width="42" height="28" rx="6" fill="#1E293B" stroke="#0F172A" stroke-width="2"/>
+            <ellipse cx="32" cy="24" rx="21" ry="8" fill="#EA580C"/>
+            <circle cx="21" cy="22" r="4.5" fill="#FB923C" stroke="#C2410C" stroke-width="1"/>
+            <circle cx="31" cy="20" r="4.5" fill="#F97316" stroke="#C2410C" stroke-width="1"/>
+            <circle cx="42" cy="22" r="4.5" fill="#FB923C" stroke="#C2410C" stroke-width="1"/>
+            <circle cx="26" cy="26" r="4.5" fill="#F97316" stroke="#C2410C" stroke-width="1"/>
+            <circle cx="37" cy="26" r="4.5" fill="#FB923C" stroke="#C2410C" stroke-width="1"/>
+            <circle cx="20" cy="20.5" r="1.3" fill="#FFF"/>
+            <circle cx="30" cy="18.5" r="1.3" fill="#FFF"/>
+            <circle cx="41" cy="20.5" r="1.3" fill="#FFF"/>
+            <circle cx="25" cy="24.5" r="1.3" fill="#FFF"/>
+            <circle cx="36" cy="24.5" r="1.3" fill="#FFF"/>
+          </svg>`,
+          ebi: `<svg width="${s}" height="${s}" viewBox="0 0 64 64" fill="none">
+            <rect x="12" y="36" width="36" height="14" rx="7" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+            <path d="M8 34C10 20 26 16 44 22C49 24 53 28 54 34C50 38 40 39 28 39C16 39 8 38 8 34Z" fill="#FB7185" stroke="#BE123C" stroke-width="2"/>
+            <path d="M48 25L59 17L57 31L49 30Z" fill="#E11D48" stroke="#9F1239" stroke-width="1.5"/>
+            <path d="M18 24C21 29 21 34 19 38M28 21C31 27 31 33 29 38M38 22C41 27 41 33 39 37" stroke="#FFF1F2" stroke-width="3" stroke-linecap="round"/>
+          </svg>`,
+          wasabi: `<svg width="${s}" height="${s}" viewBox="0 0 64 64" fill="none">
+            <rect x="12" y="38" width="40" height="13" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+            <path d="M14 40C16 26 24 12 32 10C40 12 48 26 50 40Z" fill="#8BC34A" stroke="#4D7C0F" stroke-width="2"/>
+            <path d="M24 34C26 26 29 20 32 16C35 20 38 26 40 34" stroke="#D9F99D" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="32" cy="11" r="2.5" fill="#BEF264"/>
+          </svg>`,
+          yunomi: `<svg width="${s}" height="${s}" viewBox="0 0 64 64" fill="none">
+            <path d="M16 16H48L44 50C43.5 53 41 55 38 55H26C23 55 20.5 53 20 50L16 16Z" fill="#334155" stroke="#94A3B8" stroke-width="2.5"/>
+            <ellipse cx="32" cy="16" rx="16" ry="4.5" fill="#65A30D" stroke="#94A3B8" stroke-width="2"/>
+            <text x="32" y="40" text-anchor="middle" fill="#E2E8F0" font-size="14" font-weight="900" font-family="Shippori Mincho, serif">鮨</text>
+          </svg>`
+        };
+        return svgs[id] || svgs.tamago;
+      }
+
+      function getRoleSVG(isSpy) {
+        if (isSpy) {
+          return `<svg width="54" height="54" viewBox="0 0 64 64" fill="none">
+            <circle cx="32" cy="32" r="26" fill="#2A0E12" stroke="#EF4444" stroke-width="2.5"/>
+            <path d="M14 30C20 22 44 22 50 30C44 38 20 38 14 30Z" fill="#111827" stroke="#FCA5A5" stroke-width="2"/>
+            <circle cx="24" cy="30" r="3.5" fill="#EF4444"/>
+            <circle cx="40" cy="30" r="3.5" fill="#EF4444"/>
+            <path d="M24 44C28 47 36 47 40 44" stroke="#FCA5A5" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>`;
+        }
+        return `<svg width="54" height="54" viewBox="0 0 64 64" fill="none">
+          <circle cx="32" cy="32" r="26" fill="#152414" stroke="#8BC34A" stroke-width="2.5"/>
+          <rect x="14" y="20" width="36" height="8" rx="4" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+          <circle cx="32" cy="24" r="3" fill="#D93829"/>
+          <circle cx="24" cy="36" r="2.5" fill="#F8FAFC"/>
+          <circle cx="40" cy="36" r="2.5" fill="#F8FAFC"/>
+          <path d="M25 44C29 47 35 47 39 44" stroke="#BEF264" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>`;
+      }
+
+      /* =========================================================================
+         3. EDOMAE SUSHIYA WEB AUDIO SYNTHESIZER
+         ========================================================================= */
+      class SoundEngine {
+        constructor() {
+          this.ctx = null;
+          this.bgmOn = true;
+          this.seOn = true;
+          this.bgmVol = 0.5;
+          this.seVol = 0.7;
+          this.bgmTimer = null;
+          this.step = 0;
+          this.isInGame = false;
+          this.wasPlayingBeforeHide = false;
+          this.loadPrefs();
+        }
+
+        loadPrefs() {
+          try {
+            const raw = localStorage.getItem(LS_AUDIO_KEY);
+            if (raw) {
+              const p = JSON.parse(raw);
+              if (typeof p.bgmOn === "boolean") this.bgmOn = p.bgmOn;
+              if (typeof p.seOn === "boolean") this.seOn = p.seOn;
+              if (typeof p.bgmVol === "number") this.bgmVol = p.bgmVol;
+              if (typeof p.seVol === "number") this.seVol = p.seVol;
+            }
+          } catch (_) {}
+        }
+
+        savePrefs() {
+          try {
+            localStorage.setItem(LS_AUDIO_KEY, JSON.stringify({
+              bgmOn: this.bgmOn, seOn: this.seOn, bgmVol: this.bgmVol, seVol: this.seVol
+            }));
+          } catch (_) {}
+        }
+
+        unlock() {
+          try {
+            if (!this.ctx) {
+              const AC = window.AudioContext || window.webkitAudioContext;
+              if (AC) this.ctx = new AC();
+            }
+            if (this.ctx && this.ctx.state === "suspended") {
+              this.ctx.resume().catch(function () {});
+            }
+          } catch (_) {}
+          // STRICT RULE: Never start BGM inside unlock()
+        }
+
+        startGameBGM() {
+          this.isInGame = true;
+          if (!this.bgmOn || this.bgmVol <= 0) return;
+          this.unlock();
+          if (this.bgmTimer) return;
+          this.step = 0;
+
+          const shamisenScale = [293.66, 329.63, 392.00, 440.00, 466.16, 523.25, 587.33];
+          const fueScale      = [587.33, 659.25, 783.99, 880.00, 1046.50, 1174.66];
+          const shamisenPat   = [0, 2, 3, 2, 5, 3, 2, 0, 3, 5, 6, 5, 3, 2, 1, 0];
+          const fuePat        = [-1, -1, 2, -1, 3, 4, 3, -1, -1, -1, 5, -1, 4, 3, 2, -1];
+          const taikoPat      = [1, 0, 3, 2, 1, 2, 3, 0, 1, 0, 2, 2, 1, 3, 2, 3];
+          const hyoshigiPat   = [0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 1];
+
+          this.bgmTimer = setInterval(() => {
+            if (!this.isInGame || !this.bgmOn || !this.ctx || this.ctx.state !== "running") return;
+            try {
+              const now = this.ctx.currentTime;
+              const idx = this.step % 16;
+              const vol = this.bgmVol * 0.14;
+
+              // 1. Shamisen pluck
+              const shIdx = shamisenPat[idx];
+              if (shIdx >= 0) {
+                const osc = this.ctx.createOscillator();
+                const flt = this.ctx.createBiquadFilter();
+                const gain = this.ctx.createGain();
+                osc.type = "sawtooth";
+                osc.frequency.setValueAtTime(shamisenScale[shIdx], now);
+                flt.type = "bandpass";
+                flt.frequency.setValueAtTime(1600, now);
+                flt.Q.value = 1.4;
+                gain.gain.setValueAtTime(vol * 1.1, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+                osc.connect(flt);
+                flt.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.15);
+              }
+
+              // 2. Shinobue flute
+              const fIdx = fuePat[idx];
+              if (fIdx >= 0 && Math.floor(this.step / 16) % 2 === 1) {
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = "sine";
+                osc.frequency.setValueAtTime(fueScale[fIdx], now);
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.linearRampToValueAtTime(vol * 0.55, now + 0.03);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.2);
+              }
+
+              // 3. Wadaiko
+              const tk = taikoPat[idx];
+              if (tk === 1 || tk === 2) {
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = "sine";
+                osc.frequency.setValueAtTime(tk === 1 ? 128 : 165, now);
+                osc.frequency.exponentialRampToValueAtTime(tk === 1 ? 46 : 68, now + 0.13);
+                gain.gain.setValueAtTime(vol * (tk === 1 ? 1.45 : 0.95), now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.16);
+              } else if (tk === 3) {
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = "triangle";
+                osc.frequency.setValueAtTime(860, now);
+                osc.frequency.exponentialRampToValueAtTime(420, now + 0.04);
+                gain.gain.setValueAtTime(vol * 0.35, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.05);
+              }
+
+              // 4. Hyoshigi
+              if (hyoshigiPat[idx]) {
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = "square";
+                osc.frequency.setValueAtTime(2200, now);
+                osc.frequency.exponentialRampToValueAtTime(1750, now + 0.03);
+                gain.gain.setValueAtTime(vol * 0.24, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.04);
+              }
+
+              this.step++;
+            } catch (_) {}
+          }, 195);
+        }
+
+        stopGameBGM(keepGameFlag) {
+          if (!keepGameFlag) this.isInGame = false;
+          if (this.bgmTimer) {
+            clearInterval(this.bgmTimer);
+            this.bgmTimer = null;
+          }
+        }
+
+        handleVisibility(hidden) {
+          if (hidden) {
+            this.wasPlayingBeforeHide = Boolean(this.bgmTimer);
+            this.stopGameBGM(true);
+            if (this.ctx && this.ctx.state === "running") {
+              this.ctx.suspend().catch(function () {});
+            }
+          } else {
+            if (this.ctx && this.ctx.state === "suspended") {
+              this.ctx.resume().catch(function () {});
+            }
+            if (this.wasPlayingBeforeHide && this.isInGame && this.bgmOn) {
+              this.startGameBGM();
+            }
+            this.wasPlayingBeforeHide = false;
+          }
+        }
+
+        playSE(type) {
+          if (!this.seOn || this.seVol <= 0) return;
+          this.unlock();
+          if (!this.ctx) return;
+          try {
+            const now = this.ctx.currentTime;
+            const v = this.seVol * 0.28;
+
+            const tone = (freq, endFreq, dur, wave, delay, gainMul) => {
+              const o = this.ctx.createOscillator();
+              const g = this.ctx.createGain();
+              o.type = wave || "sine";
+              const d = delay || 0;
+              o.frequency.setValueAtTime(freq, now + d);
+              if (endFreq !== freq) o.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + d + dur);
+              g.gain.setValueAtTime(v * (gainMul || 1), now + d);
+              g.gain.exponentialRampToValueAtTime(0.001, now + d + dur);
+              o.connect(g);
+              g.connect(this.ctx.destination);
+              o.start(now + d);
+              o.stop(now + d + dur + 0.02);
+            };
+
+            switch (type) {
+              case "tap":
+                tone(900, 650, 0.045, "triangle", 0, 0.55);
+                break;
+              case "hyoshigi":
+                tone(2250, 1900, 0.055, "square", 0, 0.55);
+                tone(2480, 2050, 0.065, "square", 0.085, 0.65);
+                break;
+              case "taiko":
+                tone(135, 45, 0.26, "sine", 0, 1.35);
+                tone(115, 40, 0.28, "triangle", 0.14, 1.1);
+                break;
+              case "drop":
+                tone(420, 150, 0.11, "sine", 0, 0.9);
+                tone(140, 62, 0.12, "triangle", 0.08, 0.95);
+                break;
+              case "slip":
+                tone(540, 1020, 0.16, "sine", 0, 0.72);
+                break;
+              case "jump":
+                tone(380, 820, 0.1, "triangle", 0, 0.85);
+                tone(820, 520, 0.09, "triangle", 0.09, 0.65);
+                break;
+              case "wasabi":
+                tone(640, 1340, 0.18, "sawtooth", 0, 0.55);
+                break;
+              case "witness":
+                tone(1174.66, 1760, 0.11, "triangle", 0, 0.9);
+                tone(1760, 2349.32, 0.22, "sine", 0.07, 0.85);
+                break;
+              case "warn":
+                tone(880, 880, 0.09, "square", 0, 0.5);
+                break;
+              case "collapse":
+                tone(190, 34, 0.58, "sawtooth", 0, 1.25);
+                tone(130, 26, 0.62, "square", 0.07, 0.95);
+                break;
+              case "win":
+                tone(587.33, 587.33, 0.11, "triangle", 0, 0.9);
+                tone(783.99, 783.99, 0.11, "triangle", 0.11, 0.9);
+                tone(880.00, 880.00, 0.13, "triangle", 0.22, 1.0);
+                tone(1174.66, 1174.66, 0.36, "triangle", 0.34, 1.15);
+                break;
+            }
+          } catch (_) {}
+        }
+      }
+
+      const sound = new SoundEngine();
+
+      /* =========================================================================
+         4. NULL-SAFE DOM HELPERS & UTILITIES
+         ========================================================================= */
+      const $ = (id) => document.getElementById(id);
+      const on = (el, ev, fn) => { if (el) el.addEventListener(ev, fn); };
+
+      function showToast(msg) {
+        const t = $("toast");
+        if (!t) return;
+        t.textContent = msg;
+        t.classList.add("show");
+        clearTimeout(showToast._tid);
+        showToast._tid = setTimeout(() => t.classList.remove("show"), 2200);
+      }
+
+      function escapeHtml(str) {
+        return String(str == null ? "" : str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = a[i];
+          a[i] = a[j];
+          a[j] = tmp;
+        }
+        return a;
+      }
+
+      function pickWeightedSushi(excludeIds) {
+        const ex = excludeIds || [];
+        const pool = SUSHI_LIST.filter(s => !ex.includes(s.id));
+        const total = pool.reduce((sum, s) => sum + s.rate, 0);
+        let r = Math.random() * total;
+        for (let i = 0; i < pool.length; i++) {
+          r -= pool[i].rate;
+          if (r <= 0) return pool[i].id;
+        }
+        return pool[0].id;
+      }
+
+      function dealHand(isSpy) {
+        const count = isSpy ? 3 : 2;
+        const hand = [];
+        for (let i = 0; i < count; i++) {
+          hand.push(pickWeightedSushi(hand));
+        }
+        return hand;
+      }
+
+      function dealLockedLanes(isSpy) {
+        if (isSpy) return [];
+        return [LANES[Math.floor(Math.random() * LANES.length)]];
+      }
+
+      function generateRoomCode() {
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        let code = "";
+        for (let i = 0; i < 4; i++) {
+          code += chars[Math.floor(Math.random() * chars.length)];
+        }
+        return code;
+      }
+
+      function createEmptyBoard() {
+        return { "-2": [], "-1": [], "1": [], "2": [] };
+      }
+
+      /* =========================================================================
+         5. CORE GAME PHYSICS ENGINE (4 LANES / WEIGHT-BASED / REAL-TIME WITNESS)
+         ========================================================================= */
+      function resolveTurnEngine(state, submissionsMap) {
+        const turn = state.turn;
+        const players = state.players;
+        let tilt = state.tilt;
+        let totalHeight = state.height;
+        const board = JSON.parse(JSON.stringify(state.board || createEmptyBoard()));
+
+        const filledSubs = {};
+        for (let idx = 0; idx < players.length; idx++) {
+          const p = players[idx];
+          const isSpy = p.uid === state.spyUid;
+          const sub = submissionsMap[p.uid];
+          const hand = (state.hands && state.hands[p.uid]) || dealHand(isSpy);
+          const locked = (state.lockedLanes && state.lockedLanes[p.uid]) || [];
+          const openLanes = LANES.filter(l => !locked.includes(l));
+          if (sub && sub.cardId && LANES.includes(sub.lane) && !locked.includes(sub.lane)) {
+            filledSubs[p.uid] = { cardId: sub.cardId, lane: sub.lane, auto: false };
+          } else {
+            const fallbackCard = (sub && sub.cardId) ? sub.cardId : hand[0];
+            const fallbackLane = openLanes.length > 0 ? openLanes[Math.floor(Math.random() * openLanes.length)] : LANES[0];
+            filledSubs[p.uid] = { cardId: fallbackCard, lane: fallbackLane, auto: true };
+          }
+        }
+
+        const dropOrder = shuffle(players.map(p => p.uid));
+        const plannedWitnessIdx = Math.floor(Math.random() * dropOrder.length);
+
+        let ikuraPending = false;
+        let collapsed = false;
+        let collapseDir = 0;
+        const turnEvents = [];
+
+        const dirFromTilt = (t) => (t > 0 ? 1 : t < 0 ? -1 : (Math.random() < 0.5 ? -1 : 1));
+
+        // 1-step movement on 4-lane array [-2, -1, 1, 2]
+        const shiftLane = (currentLane, dir) => {
+          const pos = LANES.indexOf(currentLane);
+          const nextPos = pos + dir;
+          if (nextPos < 0) return { lane: -2, edgeHit: true, penalty: -EDGE_PENALTY };
+          if (nextPos >= LANES.length) return { lane: 2, edgeHit: true, penalty: EDGE_PENALTY };
+          return { lane: LANES[nextPos], edgeHit: false, penalty: 0 };
+        };
+
+        for (let i = 0; i < dropOrder.length; i++) {
+          if (collapsed) break;
+
+          const uid = dropOrder[i];
+          const player = players.find(p => p.uid === uid);
+          const sub = filledSubs[uid];
+          const sushi = SUSHI_DATA[sub.cardId] || SUSHI_DATA.tamago;
+
+          const tiltBefore = tilt;
+          let lane = sub.lane;
+          const chosenLane = sub.lane;
+          const triggers = [];
+          let edgePenaltyTotal = 0;
+
+          // 1. Ikura slip from previous sushi
+          if (ikuraPending) {
+            ikuraPending = false;
+            const d = dirFromTilt(tilt);
+            const mv = shiftLane(lane, d);
+            lane = mv.lane;
+            triggers.push({ type: "ikura_slip", label: "つるっ！", dir: d });
+            if (mv.edgeHit) {
+              edgePenaltyTotal += mv.penalty;
+              triggers.push({ type: "edge_hit", label: "フチ激突 " + formatTiltDelta(mv.penalty), penalty: mv.penalty });
+            }
+          }
+
+          // 2. Ebi jump (1 step left/right)
+          if (sushi.id === "ebi") {
+            const d = Math.random() < 0.5 ? -1 : 1;
+            const mv = shiftLane(lane, d);
+            lane = mv.lane;
+            triggers.push({ type: "ebi_jump", label: "ピチッ！", dir: d });
+            if (mv.edgeHit) {
+              edgePenaltyTotal += mv.penalty;
+              triggers.push({ type: "edge_hit", label: "フチ激突 " + formatTiltDelta(mv.penalty), penalty: mv.penalty });
+            }
+          }
+
+          // 3. Land & weight-based tilt calculation (inner: weight * 1, outer: weight * 2)
+          const baseDelta = sushi.weight * lane;
+          tilt += baseDelta + edgePenaltyTotal;
+          totalHeight += sushi.height;
+
+          const laneKey = String(lane);
+          if (!board[laneKey]) board[laneKey] = [];
+          board[laneKey].push({ cardId: sushi.id, turn: turn });
+
+          // 4th drop ikura does not carry over; 2 in a row overwrite
+          if (sushi.id === "ikura" && i < dropOrder.length - 1) {
+            ikuraPending = true;
+          }
+
+          if (Math.abs(tilt) >= COLLAPSE_LIMIT) {
+            collapsed = true;
+            collapseDir = tilt >= COLLAPSE_LIMIT ? 1 : -1;
+          } else if (sushi.id === "wasabi") {
+            // 4. Wasabi extra tilt (weight 5)
+            const d = dirFromTilt(tilt);
+            const wasabiDelta = d * WASABI_BOOST;
+            tilt += wasabiDelta;
+            triggers.push({ type: "wasabi_boost", label: "ツーン！" + formatTiltDelta(wasabiDelta), delta: wasabiDelta });
+            if (Math.abs(tilt) >= COLLAPSE_LIMIT) {
+              collapsed = true;
+              collapseDir = tilt >= COLLAPSE_LIMIT ? 1 : -1;
+            }
+          }
+
+          const totalDelta = tilt - tiltBefore;
+
+          turnEvents.push({
+            turn: turn,
+            stepIndex: i,
+            uid: uid,
+            playerName: player ? player.name : "???",
+            cardId: sushi.id,
+            cardName: sushi.name,
+            height: sushi.height,
+            weight: sushi.weight,
+            chosenLane: chosenLane,
+            finalLane: lane,
+            triggers: triggers,
+            tiltBefore: tiltBefore,
+            tiltAfter: tilt,
+            deltaTilt: totalDelta,
+            causedCollapse: collapsed,
+            witnessed: false
+          });
+        }
+
+        // Assign 1 real-time witness per turn (re-pick from actually dropped if collapsed early)
+        if (turnEvents.length > 0) {
+          const witnessIdx = plannedWitnessIdx < turnEvents.length
+            ? plannedWitnessIdx
+            : Math.floor(Math.random() * turnEvents.length);
+          turnEvents[witnessIdx].witnessed = true;
+        }
+
+        const allLogs = (state.processedLogs || []).concat(turnEvents);
+
+        let endReason = null;
+        if (collapsed) {
+          endReason = "collapse";
+        } else if (turn >= MAX_TURNS) {
+          endReason = totalHeight >= TARGET_HEIGHT ? "artisan_perfect" : "short_height";
+        }
+
+        return {
+          turn: turn,
+          events: turnEvents,
+          finalTilt: tilt,
+          finalHeight: totalHeight,
+          board: board,
+          allLogs: allLogs,
+          collapsed: collapsed,
+          collapseDir: collapseDir,
+          endReason: endReason
+        };
+      }
+
+      function tallyVotes(players, votesMap, spyUid) {
+        const counts = {};
+        for (let i = 0; i < players.length; i++) counts[players[i].uid] = 0;
+        Object.keys(votesMap || {}).forEach(voterUid => {
+          const targetUid = votesMap[voterUid];
+          if (counts[targetUid] !== undefined) counts[targetUid]++;
+        });
+        const vals = Object.values(counts);
+        const maxVotes = vals.length ? Math.max.apply(null, vals) : 0;
+        const topUids = Object.keys(counts).filter(uid => counts[uid] === maxVotes);
+        const isTie = topUids.length !== 1 || maxVotes === 0;
+        const exiledUid = isTie ? null : topUids[0];
+        const winner = (!isTie && exiledUid === spyUid) ? "artisan" : "spy";
+        return { counts: counts, isTie: isTie, exiledUid: exiledUid, winner: winner };
+      }
+
+      /* =========================================================================
+         6. APPLICATION STATE & NON-BLOCKING FIREBASE BRIDGE
+         ========================================================================= */
+      const app = {
+        mode: "online",
+        connStatus: "connecting",
+        fb: null,
+        roomCode: null,
+        unsubRoom: null,
+        myUid: "local-0",
+        screen: "lobby",
+        state: null,
+
+        selectedCardIdx: 0,
+        selectedLane: null,
+        selectedVoteUid: null,
+        voteSubmitted: false,
+        dropAnimRunning: false,
+        lastAnimatedTurn: 0,
+        timerInterval: null,
+        roleAutoTimer: null,
+        inspectingBoard: false,
+
+        offlinePrivacy: false,
+        offlineTimerSec: 0,
+        offlineActorIdx: 0,
+        offlinePhaseSubmissions: {},
+        offlinePhaseVotes: {}
+      };
+
+      function updateConnectionUI(status) {
+        app.connStatus = status;
+        const dot = $("conn-dot");
+        const txt = $("conn-text");
+        const notice = $("online-offline-notice");
+        if (!dot || !txt) return;
+
+        if (status === "ok") {
+          dot.className = "inline-block w-1.5 h-1.5 rounded-full bg-emerald-400";
+          txt.textContent = "接続OK";
+          txt.className = "text-emerald-300";
+          if (notice) notice.classList.add("hidden");
+        } else if (status === "offline") {
+          dot.className = "inline-block w-1.5 h-1.5 rounded-full bg-gray-400";
+          txt.textContent = "オフライン";
+          txt.className = "text-gray-400";
+          if (notice) notice.classList.remove("hidden");
+        } else {
+          dot.className = "inline-block w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse";
+          txt.textContent = "接続中...";
+          txt.className = "text-amber-300";
+        }
+      }
+
+      async function initFirebaseNonBlocking() {
+        updateConnectionUI("connecting");
+        try {
+          const timeoutPromise = new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 7000));
+          const loadPromise = Promise.all([
+            import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
+            import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"),
+            import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js")
+          ]);
+
+          const mods = await Promise.race([loadPromise, timeoutPromise]);
+          const appMod = mods[0];
+          const authMod = mods[1];
+          const fsMod = mods[2];
+
+          const fbApp = appMod.initializeApp(FIREBASE_CONFIG);
+          const auth = authMod.getAuth(fbApp);
+          const db = fsMod.getFirestore(fbApp);
+
+          const cred = await Promise.race([authMod.signInAnonymously(auth), timeoutPromise]);
+          app.fb = {
+            db: db,
+            auth: auth,
+            uid: cred.user.uid,
+            doc: fsMod.doc,
+            getDoc: fsMod.getDoc,
+            setDoc: fsMod.setDoc,
+            updateDoc: fsMod.updateDoc,
+            onSnapshot: fsMod.onSnapshot,
+            runTransaction: fsMod.runTransaction
+          };
+          app.myUid = cred.user.uid;
+          updateConnectionUI("ok");
+          checkResumeBanner();
+        } catch (err) {
+          console.warn("Firebase unavailable, running in offline-capable mode:", err);
+          app.fb = null;
+          updateConnectionUI("offline");
+        }
+      }
+
+      /* =========================================================================
+         7. SCREEN & MODAL NAVIGATION
+         ========================================================================= */
+      function switchScreen(name) {
+        app.screen = name;
+        const screens = ["lobby", "role", "game", "meeting", "result"];
+        for (let i = 0; i < screens.length; i++) {
+          const s = screens[i];
+          const el = $("screen-" + s);
+          if (el) el.classList.toggle("active", s === name);
+        }
+
+        const inGame = name !== "lobby";
+        const menuBtn = $("btn-game-menu");
+        if (menuBtn) menuBtn.classList.toggle("hidden", !inGame);
+
+        if (inGame) {
+          sound.startGameBGM();
+        } else {
+          sound.stopGameBGM(false);
+        }
+      }
+
+      function openModal(id) {
+        const m = $(id);
+        if (m) m.classList.add("open");
+        sound.playSE("tap");
+      }
+
+      function closeModal(id) {
+        const m = $(id);
+        if (m) m.classList.remove("open");
+      }
+
+      function closeAllModals() {
+        document.querySelectorAll(".modal-overlay.open").forEach(el => el.classList.remove("open"));
+      }
+
+      function showPrivacyCover(playerName, hintText, onOpen) {
+        const cover = $("privacy-cover");
+        const nameEl = $("privacy-player-name");
+        const hintEl = $("privacy-phase-hint");
+        const btn = $("btn-privacy-open");
+        if (!cover || !btn) { onOpen(); return; }
+        if (nameEl) nameEl.textContent = playerName + " さんの番です";
+        if (hintEl) hintEl.textContent = hintText;
+        cover.classList.remove("hidden");
+        btn.onclick = () => {
+          sound.playSE("tap");
+          cover.classList.add("hidden");
+          onOpen();
+        };
+      }
+
+      /* =========================================================================
+         8. NEW GAME INITIALIZER
+         ========================================================================= */
+      function buildInitialGameData(players, hostUid) {
+        const spyIdx = Math.floor(Math.random() * players.length);
+        const spyUid = players[spyIdx].uid;
+        const hands = {};
+        const lockedLanes = {};
+        for (let i = 0; i < players.length; i++) {
+          const p = players[i];
+          const isSpy = p.uid === spyUid;
+          hands[p.uid] = dealHand(isSpy);
+          lockedLanes[p.uid] = dealLockedLanes(isSpy);
+        }
+        return {
+          phase: "ROLE",
+          hostUid: hostUid,
+          players: players,
+          spyUid: spyUid,
+          turn: 1,
+          tilt: 0,
+          height: 0,
+          board: createEmptyBoard(),
+          hands: hands,
+          lockedLanes: lockedLanes,
+          submissions: {},
+          roleConfirmed: {},
+          turnResult: null,
+          processedLogs: [],
+          endReason: null,
+          votes: {},
+          voteResult: null,
+          winner: null,
+          phaseDeadline: Date.now() + 4500,
+          resolvingTurn: 0
+        };
+      }
+
+      function prepareNextTurnData(state) {
+        const nextTurn = state.turn + 1;
+        const hands = {};
+        const lockedLanes = {};
+        for (let i = 0; i < state.players.length; i++) {
+          const p = state.players[i];
+          const isSpy = p.uid === state.spyUid;
+          hands[p.uid] = dealHand(isSpy);
+          lockedLanes[p.uid] = dealLockedLanes(isSpy);
+        }
+        const durationMs = (nextTurn === 1 ? 10 : 7) * 1000;
+        return {
+          phase: "PLOT",
+          turn: nextTurn,
+          hands: hands,
+          lockedLanes: lockedLanes,
+          submissions: {},
+          turnResult: null,
+          phaseDeadline: Date.now() + durationMs,
+          resolvingTurn: 0
+        };
+      }
+
+      /* =========================================================================
+         9. ONLINE ROOM OPERATIONS (FIRESTORE)
+         ========================================================================= */
+      function getPlayerNameInput() {
+        const inp = $("input-player-name");
+        const val = (inp ? inp.value : "").trim();
+        if (val) {
+          try { localStorage.setItem(LS_NAME_KEY, val); } catch (_) {}
+        }
+        return val;
+      }
+
+      function saveResumeRoom(code) {
+        try { localStorage.setItem(LS_RESUME_KEY, code); } catch (_) {}
+      }
+
+      function clearResumeRoom() {
+        try { localStorage.removeItem(LS_RESUME_KEY); } catch (_) {}
+        const b = $("resume-banner");
+        if (b) b.classList.add("hidden");
+      }
+
+      function checkResumeBanner() {
+        try {
+          const savedCode = localStorage.getItem(LS_RESUME_KEY);
+          if (savedCode && !app.roomCode && app.fb) {
+            const b = $("resume-banner");
+            const lbl = $("resume-room-label");
+            if (lbl) lbl.textContent = "ルーム: " + savedCode;
+            if (b) b.classList.remove("hidden");
+          }
+        } catch (_) {}
+      }
+
+      async function createOnlineRoom() {
+        if (!app.fb) {
+          showToast("オンライン接続ができていません");
+          return;
+        }
+        const name = getPlayerNameInput();
+        if (!name) {
+          showToast("プレイヤー名を入力してください");
+          const inp = $("input-player-name");
+          if (inp) inp.focus();
+          return;
+        }
+        sound.playSE("tap");
+        const code = generateRoomCode();
+        const ref = app.fb.doc(app.fb.db, "rooms", ROOM_PREFIX + code);
+        const initialDoc = {
+          code: code,
+          phase: "LOBBY",
+          hostUid: app.fb.uid,
+          players: [{ uid: app.fb.uid, name: name }],
+          createdAt: Date.now()
+        };
+        try {
+          await app.fb.setDoc(ref, initialDoc);
+          subscribeToRoom(code);
+        } catch (e) {
+          console.error(e);
+          showToast("部屋の作成に失敗しました");
+        }
+      }
+
+      async function joinOnlineRoom(rawCode) {
+        if (!app.fb) {
+          showToast("オンライン接続ができていません");
+          return;
+        }
+        const code = (rawCode || "").trim().toUpperCase();
+        if (code.length !== 4) {
+          showToast("4桁のルームコードを入力してください");
+          return;
+        }
+        const name = getPlayerNameInput();
+        if (!name) {
+          showToast("プレイヤー名を入力してください");
+          const inp = $("input-player-name");
+          if (inp) inp.focus();
+          return;
+        }
+        sound.playSE("tap");
+        const ref = app.fb.doc(app.fb.db, "rooms", ROOM_PREFIX + code);
+        try {
+          await app.fb.runTransaction(app.fb.db, async (tx) => {
+            const snap = await tx.get(ref);
+            if (!snap.exists()) throw new Error("NOT_FOUND");
+            const data = snap.data();
+            const players = data.players || [];
+            const existing = players.find(p => p.uid === app.fb.uid);
+            if (existing) {
+              existing.name = name;
+              tx.update(ref, { players: players });
+              return;
+            }
+            if (data.phase !== "LOBBY") throw new Error("ALREADY_STARTED");
+            if (players.length >= 4) throw new Error("FULL");
+            players.push({ uid: app.fb.uid, name: name });
+            tx.update(ref, { players: players });
+          });
+          subscribeToRoom(code);
+        } catch (e) {
+          if (e.message === "NOT_FOUND") showToast("その部屋は見つかりません");
+          else if (e.message === "FULL") showToast("この部屋は満員（4人）です");
+          else if (e.message === "ALREADY_STARTED") showToast("すでに対局が始まっています");
+          else showToast("参加に失敗しました");
+        }
+      }
+
+      function subscribeToRoom(code) {
+        if (app.unsubRoom) app.unsubRoom();
+        app.mode = "online";
+        app.roomCode = code;
+        app.myUid = app.fb.uid;
+        app.lastAnimatedTurn = 0;
+        saveResumeRoom(code);
+        const rb = $("resume-banner");
+        if (rb) rb.classList.add("hidden");
+
+        const ref = app.fb.doc(app.fb.db, "rooms", ROOM_PREFIX + code);
+        app.unsubRoom = app.fb.onSnapshot(ref, (snap) => {
+          if (!snap.exists()) {
+            showToast("部屋が解散されました");
+            leaveOnlineRoom();
+            return;
+          }
+          app.state = snap.data();
+          renderOnlineState();
+        }, (err) => {
+          console.error("Snapshot error:", err);
+          showToast("同期エラーが発生しました");
+        });
+      }
+
+      function leaveOnlineRoom() {
+        if (app.unsubRoom) { app.unsubRoom(); app.unsubRoom = null; }
+        clearInterval(app.timerInterval);
+        clearTimeout(app.roleAutoTimer);
+        app.roomCode = null;
+        app.state = null;
+        clearResumeRoom();
+        const oe = $("online-entry");
+        const ow = $("online-waiting");
+        if (oe) oe.classList.remove("hidden");
+        if (ow) ow.classList.add("hidden");
+        switchScreen("lobby");
+      }
+
+      async function startOnlineGame() {
+        if (!app.fb || !app.roomCode || !app.state) return;
+        if ((app.state.players || []).length !== 4) {
+          showToast("4人揃うと開始できます");
+          return;
+        }
+        sound.playSE("taiko");
+        const ref = app.fb.doc(app.fb.db, "rooms", ROOM_PREFIX + app.roomCode);
+        const gameData = buildInitialGameData(app.state.players, app.state.hostUid);
+        try {
+          await app.fb.updateDoc(ref, gameData);
+        } catch (e) {
+          console.error(e);
+          showToast("開始に失敗しました");
+        }
+      }
+
+      async function onlineConfirmRole() {
+        if (!app.fb || !app.roomCode || !app.state) return;
+        sound.playSE("tap");
+        const ref = app.fb.doc(app.fb.db, "rooms", ROOM_PREFIX + app.roomCode);
+        try {
+          await app.fb.runTransaction(app.fb.db, async (tx) => {
+            const snap = await tx.get(ref);
+            if (!snap.exists()) return;
+            const data = snap.data();
+            if (data.phase !== "ROLE") return;
+            const rc = Object.assign({}, data.roleConfirmed || {});
+            rc[app.myUid] = true;
+            const allDone = (data.players || []).every(p => rc[p.uid]);
+            if (allDone) {
+              tx.update(ref, {
+                roleConfirmed: rc,
+                phase: "PLOT",
+                phaseDeadline: Date.now() + 10000
+              });
+            } else {
+              tx.update(ref, { roleConfirmed: rc });
+            }
+          });
+        } catch (e) { console.error(e); }
+      }
+
+      async function onlineSubmitPlot(cardId, lane) {
+        if (!app.fb || !app.roomCode || !app.state) return;
+        const ref = app.fb.doc(app.fb.db, "rooms", ROOM_PREFIX + app.roomCode);
+        try {
+          let shouldResolve = false;
+          await app.fb.runTransaction(app.fb.db, async (tx) => {
+            const snap = await tx.get(ref);
+            if (!snap.exists()) return;
+            const data = snap.data();
+            if (data.phase !== "PLOT") return;
+            const subs = Object.assign({}, data.submissions || {});
+            subs[app.myUid] = { cardId: cardId, lane: lane, ts: Date.now() };
+            tx.update(ref, { submissions: subs });
+            if (Object.keys(subs).length >= (data.players || []).length) {
+              shouldResolve = true;
+            }
+          });
+          if (shouldResolve) {
+            await tryResolveOnlineTurn();
+          }
+        } catch (e) { console.error(e); }
+      }
+
+      async function tryResolveOnlineTurn() {
+        if (!app.fb || !app.roomCode || !app.state) return;
+        const ref = app.fb.doc(app.fb.db, "rooms", ROOM_PREFIX + app.roomCode);
+        try {
+          await app.fb.runTransaction(app.fb.db, async (tx) => {
+            const snap = await tx.get(ref);
+            if (!snap.exists()) return;
+            const data = snap.data();
+            if (data.phase !== "PLOT") return;
+            if (data.resolvingTurn === data.turn) return;
+
+            const subs = data.submissions || {};
+            const allSubmitted = Object.keys(subs).length >= (data.players || []).length;
+            const timedOut = Date.now() >= (data.phaseDeadline || 0) - 200;
+            if (!allSubmitted && !timedOut) return;
+
+            const result = resolveTurnEngine(data, subs);
+            tx.update(ref, {
+              resolvingTurn: data.turn,
+              phase: "DROP",
+              turnResult: result,
+              tilt: result.finalTilt,
+              height: result.finalHeight,
+              board: result.board,
+              processedLogs: result.allLogs,
+              endReason: result.endReason
+            });
+          });
+        } catch (e) { console.error("Resolve tx error:", e); }
+      }
+
+      async function advanceAfterOnlineDrop() {
+        if (!app.fb || !app.roomCode || !app.state) return;
+        const ref = app.fb.doc(app.fb.db, "rooms", ROOM_PREFIX + app.roomCode);
+        try {
+          await app.fb.runTransaction(app.fb.db, async (tx) => {
+            const snap = await tx.get(ref);
+            if (!snap.exists()) return;
+            const data = snap.data();
+            if (data.phase !== "DROP") return;
+
+            if (data.endReason === "artisan_perfect") {
+              tx.update(ref, { phase: "RESULT", winner: "artisan" });
+            } else if (data.endReason === "collapse" || data.endReason === "short_height") {
+              tx.update(ref, {
+                phase: "MEETING",
+                votes: {},
+                phaseDeadline: Date.now() + 90000
+              });
+            } else {
+              tx.update(ref, prepareNextTurnData(data));
+            }
+          });
+        } catch (e) { console.error(e); }
+      }
+
+      async function onlineSubmitVote(targetUid) {
+        if (!app.fb || !app.roomCode || !app.state) return;
+        const ref = app.fb.doc(app.fb.db, "rooms", ROOM_PREFIX + app.roomCode);
+        try {
+          await app.fb.runTransaction(app.fb.db, async (tx) => {
+            const snap = await tx.get(ref);
+            if (!snap.exists()) return;
+            const data = snap.data();
+            if (data.phase !== "MEETING") return;
+            const votes = Object.assign({}, data.votes || {});
+            votes[app.myUid] = targetUid;
+            const allVoted = Object.keys(votes).length >= (data.players || []).length;
+            if (allVoted) {
+              const vr = tallyVotes(data.players, votes, data.spyUid);
+              tx.update(ref, {
+                votes: votes,
+                voteResult: vr,
+                winner: vr.winner,
+                phase: "RESULT"
+              });
+            } else {
+              tx.update(ref, { votes: votes });
+            }
+          });
+        } catch (e) { console.error(e); }
+      }
+
+      async function tryResolveOnlineMeetingTimeout() {
+        if (!app.fb || !app.roomCode || !app.state) return;
+        const ref = app.fb.doc(app.fb.db, "rooms", ROOM_PREFIX + app.roomCode);
+        try {
+          await app.fb.runTransaction(app.fb.db, async (tx) => {
+            const snap = await tx.get(ref);
+            if (!snap.exists()) return;
+            const data = snap.data();
+            if (data.phase !== "MEETING") return;
+            if (Date.now() < (data.phaseDeadline || 0) - 200) return;
+            const vr = tallyVotes(data.players, data.votes || {}, data.spyUid);
+            tx.update(ref, {
+              voteResult: vr,
+              winner: vr.winner,
+              phase: "RESULT"
+            });
+          });
+        } catch (e) { console.error(e); }
+      }
+
+      function renderOnlineState() {
+        const st = app.state;
+        if (!st) return;
+
+        if (st.phase === "LOBBY") {
+          switchScreen("lobby");
+          setModeTab("online");
+          const oe = $("online-entry");
+          const ow = $("online-waiting");
+          if (oe) oe.classList.add("hidden");
+          if (ow) ow.classList.remove("hidden");
+          const codeEl = $("waiting-room-code");
+          if (codeEl) codeEl.textContent = st.code || app.roomCode;
+          const players = st.players || [];
+          const cntEl = $("waiting-count");
+          if (cntEl) cntEl.textContent = players.length + " / 4人";
+          const listEl = $("waiting-player-list");
+          if (listEl) {
+            listEl.innerHTML = players.map((p, idx) => `
+              <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-black/45 border border-[#E8D4B0]/15">
+                <div class="flex items-center gap-2">
+                  <span class="w-5 h-5 rounded-full bg-[#D93829]/35 text-amber-300 text-[10px] font-black flex items-center justify-center">${idx + 1}</span>
+                  <span class="text-xs font-bold text-white">${escapeHtml(p.name)}</span>
+                </div>
+                <span class="text-[10px] font-bold ${p.uid === st.hostUid ? "text-amber-300" : "text-gray-400"}">
+                  ${p.uid === st.hostUid ? "ホスト" : (p.uid === app.myUid ? "あなた" : "待機中")}
+                </span>
+              </div>
+            `).join("");
+          }
+          const isHost = st.hostUid === app.myUid;
+          const startBtn = $("btn-start-online");
+          const guestMsg = $("waiting-guest-msg");
+          if (startBtn && guestMsg) {
+            if (isHost) {
+              startBtn.classList.remove("hidden");
+              guestMsg.classList.add("hidden");
+              startBtn.disabled = players.length !== 4;
+              startBtn.textContent = players.length === 4 ? "対局を開始する！" : ("あと" + (4 - players.length) + "人待っています...");
+            } else {
+              startBtn.classList.add("hidden");
+              guestMsg.classList.remove("hidden");
+            }
+          }
+          return;
+        }
+
+        if (st.phase === "ROLE") {
+          renderRoleScreen(app.myUid, st);
+          return;
+        }
+
+        if (st.phase === "PLOT") {
+          app.inspectingBoard = false;
+          renderPlotScreen(app.myUid, st);
+          return;
+        }
+
+        if (st.phase === "DROP") {
+          if (app.lastAnimatedTurn !== st.turn && !app.dropAnimRunning && st.turnResult) {
+            app.lastAnimatedTurn = st.turn;
+            playDropSequence(st.turnResult, () => {
+              if (st.hostUid === app.myUid) {
+                advanceAfterOnlineDrop();
+              } else {
+                setTimeout(() => {
+                  if (app.state && app.state.phase === "DROP" && app.state.turn === st.turn) {
+                    advanceAfterOnlineDrop();
+                  }
+                }, 1600);
+              }
+            });
+          }
+          return;
+        }
+
+        if (st.phase === "MEETING") {
+          renderMeetingScreen(app.myUid, st);
+          return;
+        }
+
+        if (st.phase === "RESULT") {
+          if (!app.inspectingBoard) {
+            renderResultScreen(st);
+          }
+        }
+      }
+
+      /* =========================================================================
+         10. OFFLINE (1-DEVICE TEST) FLOW
+         ========================================================================= */
+      function startOfflineGame() {
+        sound.playSE("taiko");
+        app.mode = "offline";
+        const pt = $("off-privacy-toggle");
+        const ts = $("off-timer-select");
+        app.offlinePrivacy = Boolean(pt && pt.checked);
+        app.offlineTimerSec = Number((ts && ts.value) || 0);
+        app.lastAnimatedTurn = 0;
+        app.inspectingBoard = false;
+
+        const players = [0, 1, 2, 3].map(i => {
+          const el = $("off-name-" + i);
+          const val = (el ? el.value : "").trim();
+          return { uid: "off-" + i, name: val || ("プレイヤー" + (i + 1)) };
+        });
+
+        app.state = buildInitialGameData(players, "off-0");
+        app.offlineActorIdx = 0;
+        runOfflineRoleStep();
+      }
+
+      function runOfflineRoleStep() {
+        const st = app.state;
+        if (app.offlineActorIdx >= st.players.length) {
+          st.phase = "PLOT";
+          app.offlineActorIdx = 0;
+          app.offlinePhaseSubmissions = {};
+          runOfflinePlotStep();
+          return;
+        }
+        const actor = st.players[app.offlineActorIdx];
+        app.myUid = actor.uid;
+        const show = () => renderRoleScreen(actor.uid, st);
+        if (app.offlinePrivacy) {
+          showPrivacyCover(actor.name, "自分の役職を確認してください", show);
+        } else {
+          show();
+        }
+      }
+
+      function runOfflinePlotStep() {
+        const st = app.state;
+        if (app.offlineActorIdx >= st.players.length) {
+          const result = resolveTurnEngine(st, app.offlinePhaseSubmissions);
+          st.phase = "DROP";
+          st.turnResult = result;
+          st.tilt = result.finalTilt;
+          st.height = result.finalHeight;
+          st.board = result.board;
+          st.processedLogs = result.allLogs;
+          st.endReason = result.endReason;
+
+          playDropSequence(result, () => {
+            if (st.endReason === "artisan_perfect") {
+              st.phase = "RESULT";
+              st.winner = "artisan";
+              renderResultScreen(st);
+            } else if (st.endReason === "collapse" || st.endReason === "short_height") {
+              st.phase = "MEETING";
+              st.votes = {};
+              app.offlineActorIdx = 0;
+              app.offlinePhaseVotes = {};
+              runOfflineMeetingStep();
+            } else {
+              Object.assign(st, prepareNextTurnData(st));
+              app.offlineActorIdx = 0;
+              app.offlinePhaseSubmissions = {};
+              runOfflinePlotStep();
+            }
+          });
+          return;
+        }
+
+        const actor = st.players[app.offlineActorIdx];
+        app.myUid = actor.uid;
+        st.submissions = Object.assign({}, app.offlinePhaseSubmissions);
+        st.phaseDeadline = app.offlineTimerSec > 0 ? Date.now() + app.offlineTimerSec * 1000 : 0;
+
+        const show = () => renderPlotScreen(actor.uid, st);
+        if (app.offlinePrivacy) {
+          showPrivacyCover(actor.name, "ターン" + st.turn + "：置くネタとレーンを選択", show);
+        } else {
+          show();
+        }
+      }
+
+      function runOfflineMeetingStep() {
+        const st = app.state;
+        if (app.offlineActorIdx >= st.players.length) {
+          const vr = tallyVotes(st.players, app.offlinePhaseVotes, st.spyUid);
+          st.votes = Object.assign({}, app.offlinePhaseVotes);
+          st.voteResult = vr;
+          st.winner = vr.winner;
+          st.phase = "RESULT";
+          renderResultScreen(st);
+          return;
+        }
+
+        const actor = st.players[app.offlineActorIdx];
+        app.myUid = actor.uid;
+        st.votes = Object.assign({}, app.offlinePhaseVotes);
+        st.phaseDeadline = 0;
+
+        const show = () => renderMeetingScreen(actor.uid, st);
+        if (app.offlinePrivacy) {
+          showPrivacyCover(actor.name, "閉店会議：スパイに投票してください", show);
+        } else {
+          show();
+        }
+      }
+
+      /* =========================================================================
+         11. UI RENDERERS
+         ========================================================================= */
+      function renderRoleScreen(uid, st) {
+        clearInterval(app.timerInterval);
+        clearTimeout(app.roleAutoTimer);
+        switchScreen("role");
+
+        const me = st.players.find(p => p.uid === uid);
+        const isSpy = uid === st.spyUid;
+
+        const badge = $("role-player-badge");
+        if (badge) badge.textContent = (me ? me.name : "あなた") + " の正体";
+        const iconWrap = $("role-icon-wrap");
+        if (iconWrap) {
+          iconWrap.innerHTML = getRoleSVG(isSpy);
+          iconWrap.className = "w-24 h-24 mx-auto rounded-full flex items-center justify-center border-2 " + (
+            isSpy ? "bg-red-950/60 border-red-500 shadow-[0_0_24px_rgba(239,68,68,0.4)]" : "bg-lime-950/50 border-lime-400 shadow-[0_0_24px_rgba(139,195,74,0.3)]"
+          );
+        }
+
+        const title = $("role-title");
+        const sub = $("role-subtitle");
+        const desc = $("role-desc");
+        if (title && sub && desc) {
+          if (isSpy) {
+            title.textContent = "スパイ（妨害者）";
+            title.className = "text-2xl font-mincho font-extrabold tracking-widest text-red-400";
+            sub.textContent = "バレずに皿を崩壊 or 高さ34未満にせよ！";
+            desc.innerHTML = `
+              <div>• <strong class="text-red-300">特権①</strong>：持ち場無視で<strong>全4レーン自由</strong>に置ける。</div>
+              <div>• <strong class="text-red-300">特権②</strong>：毎ターン<strong>手札3枚</strong>から妨害ネタを選べる。</div>
+              <div>• <strong class="text-white">勝利条件</strong>：崩壊または高さ34未満に追い込み、閉店会議で追放を逃れる（同票でも勝利！）。</div>
+            `;
+          } else {
+            title.textContent = "寿司職人";
+            title.className = "text-2xl font-mincho font-extrabold tracking-widest text-lime-300";
+            sub.textContent = "4ターン耐えて高さ34以上を目指せ！";
+            desc.innerHTML = `
+              <div>• <strong class="text-lime-300">完全勝利</strong>：崩壊せずに4ターン終了＆合計高さ<strong>34以上</strong>。</div>
+              <div>• <strong class="text-amber-300">持ち場ルール</strong>：毎ターン1レーンが「担当外」（3択・手札2枚）。</div>
+              <div>• <strong class="text-white">逆転勝利</strong>：閉店会議で全ログと目撃情報からスパイを特定して追放！</div>
+            `;
+          }
+        }
+
+        const btn = $("btn-role-confirm");
+        const hint = $("role-auto-hint");
+        if (btn && hint) {
+          if (app.mode === "online") {
+            const already = Boolean(st.roleConfirmed && st.roleConfirmed[uid]);
+            btn.disabled = already;
+            btn.textContent = already ? "他のプレイヤーを待っています..." : "確認した（準備OK）";
+            hint.textContent = "全員が確認すると対局開始（まもなく自動開始）";
+            if (!already) {
+              app.roleAutoTimer = setTimeout(() => {
+                if (app.state && app.state.phase === "ROLE") onlineConfirmRole();
+              }, 3500);
+            }
+          } else {
+            btn.disabled = false;
+            btn.textContent = app.offlineActorIdx < 3 ? "確認した（次の人へ）" : "確認した（対局開始！）";
+            hint.textContent = (app.offlineActorIdx + 1) + " / 4人目";
+          }
+        }
+      }
+
+      function renderBoardVisuals(board, tilt, animateNewStep) {
+        const clampedTilt = Math.max(-COLLAPSE_LIMIT, Math.min(COLLAPSE_LIMIT, tilt));
+        const readout = $("tilt-readout");
+        const fill = $("tilt-bar-fill");
+        const dot = $("tilt-dot");
+        const pivot = $("seesaw-pivot");
+
+        const absT = Math.abs(tilt);
+        const statusTxt = absT >= COLLAPSE_LIMIT ? "崩壊！！" : absT >= 15 ? "超危険！" : absT >= 9 ? "グラグラ" : "安定";
+        if (readout) {
+          readout.textContent = "傾き " + formatTilt(tilt) + " / " + COLLAPSE_LIMIT + "（" + statusTxt + "）";
+          readout.className = absT >= 15 ? "text-red-400 animate-pulse" : absT >= 9 ? "text-amber-300" : "text-[#FFF7E8]";
+        }
+
+        if (fill && dot) {
+          const ratio = Math.abs(clampedTilt) / COLLAPSE_LIMIT;
+          const pct = Math.min(50, ratio * 50);
+          if (clampedTilt >= 0) {
+            fill.style.left = "50%";
+            fill.style.width = pct + "%";
+          } else {
+            fill.style.left = (50 - pct) + "%";
+            fill.style.width = pct + "%";
+          }
+          fill.className = "absolute inset-y-0 transition-all duration-300 " + (
+            absT >= 15 ? "bg-red-500" : absT >= 9 ? "bg-amber-400" : "bg-emerald-400"
+          );
+          dot.style.left = (50 + (clampedTilt / COLLAPSE_LIMIT) * 50) + "%";
+        }
+
+        if (pivot) {
+          const deg = (clampedTilt / COLLAPSE_LIMIT) * 25;
+          pivot.style.setProperty("--tilt-deg", deg.toFixed(1) + "deg");
+          if (!pivot.classList.contains("collapsed-left") && !pivot.classList.contains("collapsed-right")) {
+            pivot.style.transform = "rotate(" + deg.toFixed(1) + "deg)";
+          }
+        }
+
+        const stacks = document.querySelectorAll("#sushi-stacks .lane-stack");
+        stacks.forEach(stackEl => {
+          const laneKey = stackEl.dataset.lane;
+          const items = (board && board[laneKey]) || [];
+          stackEl.innerHTML = items.map((it, idx) => {
+            const isNewest = animateNewStep && String(animateNewStep.finalLane) === laneKey && idx === items.length - 1;
+            const overlap = items.length > 4 ? "-mt-4" : "-mt-2.5";
+            return `<div class="${idx > 0 ? overlap : ""} ${isNewest ? "sushi-drop-anim" : ""} drop-shadow-md pointer-events-none">
+              ${getSushiSVG(it.cardId, 34)}
+            </div>`;
+          }).join("");
+        });
+      }
+
+      function updateHeightHUD(height) {
+        const valEl = $("hud-height-val");
+        const barEl = $("hud-height-bar");
+        if (valEl) valEl.textContent = String(height);
+        if (barEl) {
+          const pct = Math.min(100, Math.round((height / TARGET_HEIGHT) * 100));
+          barEl.style.width = pct + "%";
+        }
+      }
+
+      function renderPlotScreen(uid, st) {
+        switchScreen("game");
+        const no = $("noren-overlay");
+        const bib = $("board-inspect-bar");
+        const hc = $("hand-cards");
+        const dsb = $("drop-status-box");
+        if (no) no.classList.add("hidden");
+        if (bib) bib.classList.add("hidden");
+        if (hc) hc.classList.remove("hidden");
+        if (dsb) dsb.classList.add("hidden");
+
+        const pivot = $("seesaw-pivot");
+        if (pivot) pivot.classList.remove("shaking", "collapsed-left", "collapsed-right");
+
+        const me = st.players.find(p => p.uid === uid);
+        const isSpy = uid === st.spyUid;
+        const myHand = (st.hands && st.hands[uid]) || dealHand(isSpy);
+        const myLocked = (st.lockedLanes && st.lockedLanes[uid]) || [];
+        const mySub = st.submissions && st.submissions[uid];
+
+        if (mySub && myHand.includes(mySub.cardId)) {
+          app.selectedCardIdx = myHand.indexOf(mySub.cardId);
+          app.selectedLane = mySub.lane;
+        } else {
+          app.selectedCardIdx = 0;
+          app.selectedLane = null;
+        }
+
+        const hudTurn = $("hud-turn");
+        const hudBanner = $("hud-phase-banner");
+        const rolePill = $("hud-role-pill");
+        if (hudTurn) hudTurn.textContent = "T" + st.turn + "/" + MAX_TURNS;
+        const subCount = Object.keys(st.submissions || {}).length;
+        if (hudBanner) {
+          hudBanner.textContent = app.mode === "offline"
+            ? ((me ? me.name : "") + " の番（" + (app.offlineActorIdx + 1) + "/4人）")
+            : ("ネタを置け！ " + subCount + "/4人");
+        }
+        if (rolePill) {
+          rolePill.textContent = isSpy ? "スパイ" : "職人";
+          rolePill.className = "px-2 py-0.5 rounded-full text-[10px] font-black border shrink-0 " + (
+            isSpy ? "bg-red-600/25 border-red-500/60 text-red-300" : "bg-lime-500/20 border-lime-400/50 text-lime-300"
+          );
+        }
+
+        updateHeightHUD(st.height);
+        renderBoardVisuals(st.board, st.tilt, null);
+        renderHandAndLanes(uid, st, myHand, myLocked);
+        startPlotTimer(st);
+      }
+
+      function renderHandAndLanes(uid, st, myHand, myLocked) {
+        const selectedCardId = myHand[app.selectedCardIdx] || myHand[0];
+        const nextBtn = $("btn-offline-next");
+        if (nextBtn) {
+          if (app.mode === "offline" && app.selectedLane !== null) {
+            nextBtn.classList.remove("hidden");
+            nextBtn.textContent = app.offlineActorIdx < 3 ? "決定して次へ ▶" : "全員完了・落下へ ▶";
+          } else {
+            nextBtn.classList.add("hidden");
+          }
+        }
+
+        // Zone C: 4 Lanes (左端 / 左 / 右 / 右端, NO numeric coords)
+        const laneBar = $("lane-bar");
+        if (laneBar) {
+          laneBar.innerHTML = LANES.map(lane => {
+            const isLocked = myLocked.includes(lane);
+            const isReserved = app.selectedLane === lane;
+            const isOuter = Math.abs(lane) === 2;
+            return `
+              <button type="button" data-lane="${lane}" ${isLocked ? "disabled" : ""}
+                class="lane-btn flex flex-col items-center justify-center px-1 py-1 ${isLocked ? "locked" : ""} ${isReserved ? "reserved" : ""}">
+                <div class="flex items-center gap-0.5 text-[11px] font-mincho font-extrabold ${isReserved ? "text-amber-300" : "text-[#F4ECE0]"}">
+                  <span>${LANE_LABELS[lane]}</span>
+                  ${isOuter ? `<span class="font-sans px-1 rounded bg-amber-500/20 text-amber-300 text-[8px] font-black leading-tight">2倍</span>` : ""}
+                </div>
+                ${isLocked
+                  ? `<div class="text-[10px] font-black text-red-400 mt-0.5">担当外</div>`
+                  : isReserved
+                    ? `<div class="mt-0.5 flex flex-col items-center">
+                         <div class="opacity-95 -my-1">${getSushiSVG(selectedCardId, 24)}</div>
+                         <span class="px-1.5 rounded bg-[#D93829] text-[8px] font-black text-white leading-tight">予約済</span>
+                       </div>`
+                    : `<div class="text-[9px] font-bold text-[#E8D4B0]/55 mt-0.5">タップで配置</div>`
+                }
+              </button>
+            `;
+          }).join("");
+
+          laneBar.querySelectorAll("button[data-lane]").forEach(btn => {
+            btn.onclick = () => {
+              const lane = Number(btn.dataset.lane);
+              if (myLocked.includes(lane)) return;
+              sound.playSE("hyoshigi");
+              app.selectedLane = lane;
+              const chosenCard = myHand[app.selectedCardIdx] || myHand[0];
+
+              if (app.mode === "online") {
+                renderHandAndLanes(uid, st, myHand, myLocked);
+                onlineSubmitPlot(chosenCard, lane);
+              } else {
+                app.offlinePhaseSubmissions[uid] = { cardId: chosenCard, lane: lane };
+                renderHandAndLanes(uid, st, myHand, myLocked);
+              }
+            };
+          });
+        }
+
+        // Zone D: 2 Cards (Artisan) or 3 Cards (Spy)
+        const handWrap = $("hand-cards");
+        if (handWrap) {
+          const isThree = myHand.length >= 3;
+          handWrap.className = isThree ? "grid grid-cols-3 gap-1.5 h-full" : "grid grid-cols-2 gap-2.5 h-full";
+
+          handWrap.innerHTML = myHand.map((cardId, idx) => {
+            const s = SUSHI_DATA[cardId];
+            const isSel = idx === app.selectedCardIdx;
+            if (isThree) {
+              return `
+                <div data-card-idx="${idx}" class="kifuda-card p-1.5 flex flex-col justify-between text-center ${isSel ? "selected" : ""}">
+                  <div class="flex flex-col items-center">
+                    <div class="-my-0.5">${getSushiSVG(s.id, 30)}</div>
+                    <div class="text-[11px] font-mincho font-extrabold text-[#FFF7E8] truncate w-full">${s.name}</div>
+                  </div>
+                  <div class="flex items-center justify-center gap-1 my-0.5">
+                    <span class="px-1 py-0.5 rounded bg-lime-500/20 text-lime-300 text-[8px] font-black">↑${s.height}</span>
+                    <span class="px-1 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[8px] font-black">重${s.weight}</span>
+                  </div>
+                  <div class="text-[8.5px] text-gray-300 leading-tight line-clamp-2">${s.desc}</div>
+                </div>
+              `;
+            }
+            return `
+              <div data-card-idx="${idx}" class="kifuda-card p-2 flex flex-col justify-between ${isSel ? "selected" : ""}">
+                <div class="flex items-center gap-2">
+                  <div class="shrink-0">${getSushiSVG(s.id, 38)}</div>
+                  <div class="min-w-0 flex-1">
+                    <div class="text-xs font-mincho font-extrabold text-[#FFF7E8] truncate">${s.name}</div>
+                    <div class="flex items-center gap-1 mt-0.5">
+                      <span class="px-1.5 py-0.5 rounded bg-lime-500/20 text-lime-300 text-[9px] font-black">↑高さ${s.height}</span>
+                      <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[9px] font-black">重${s.weight}</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="text-[10px] text-gray-300 leading-tight line-clamp-2 mt-1">${s.desc}</div>
+              </div>
+            `;
+          }).join("");
+
+          handWrap.querySelectorAll("[data-card-idx]").forEach(cardEl => {
+            cardEl.onclick = () => {
+              sound.playSE("tap");
+              app.selectedCardIdx = Number(cardEl.dataset.cardIdx);
+              const newCard = myHand[app.selectedCardIdx];
+              if (app.selectedLane !== null) {
+                if (app.mode === "online") {
+                  onlineSubmitPlot(newCard, app.selectedLane);
+                } else {
+                  app.offlinePhaseSubmissions[uid] = { cardId: newCard, lane: app.selectedLane };
+                }
+              }
+              renderHandAndLanes(uid, st, myHand, myLocked);
+            };
+          });
+        }
+      }
+
+      function startPlotTimer(st) {
+        clearInterval(app.timerInterval);
+        const timerTxt = $("hud-timer-text");
+        const timerBar = $("hud-timer-bar");
+        if (!st.phaseDeadline || st.phaseDeadline <= 0) {
+          if (timerTxt) timerTxt.textContent = "∞";
+          if (timerBar) {
+            timerBar.style.width = "100%";
+            timerBar.className = "h-full rounded-full bg-amber-400";
+          }
+          return;
+        }
+
+        const totalSec = app.mode === "offline"
+          ? Math.max(1, app.offlineTimerSec)
+          : (st.turn === 1 ? 10 : 7);
+        const totalMs = totalSec * 1000;
+        let lastBeepSec = 4;
+
+        const tick = () => {
+          const remainMs = Math.max(0, st.phaseDeadline - Date.now());
+          const remainSec = Math.ceil(remainMs / 1000);
+          const pct = Math.max(0, Math.min(100, (remainMs / totalMs) * 100));
+
+          if (timerTxt) timerTxt.textContent = remainSec + "s";
+          if (timerBar) {
+            timerBar.style.width = pct + "%";
+            if (remainSec <= 3 && remainMs > 0) {
+              timerBar.className = "h-full rounded-full timer-danger";
+              if (remainSec < lastBeepSec) {
+                lastBeepSec = remainSec;
+                sound.playSE("warn");
+              }
+            } else {
+              timerBar.className = "h-full rounded-full bg-amber-400";
+            }
+          }
+
+          if (remainMs <= 0) {
+            clearInterval(app.timerInterval);
+            if (app.mode === "online") {
+              tryResolveOnlineTurn();
+            } else {
+              const uid = app.myUid;
+              const myHand = st.hands[uid];
+              const myLocked = st.lockedLanes[uid];
+              const open = LANES.filter(l => !myLocked.includes(l));
+              if (!app.offlinePhaseSubmissions[uid]) {
+                app.offlinePhaseSubmissions[uid] = {
+                  cardId: myHand[app.selectedCardIdx] || myHand[0],
+                  lane: open.length > 0 ? open[Math.floor(Math.random() * open.length)] : LANES[0]
+                };
+              }
+              app.offlineActorIdx++;
+              runOfflinePlotStep();
+            }
+          }
+        };
+
+        tick();
+        app.timerInterval = setInterval(tick, 100);
+      }
+
+      /* =========================================================================
+         12. DROP ANIMATION SEQUENCE (WITH REAL-TIME WITNESS REVEAL)
+         ========================================================================= */
+      function spawnEventPopup(text, colorClass, topPct) {
+        const layer = $("popup-layer");
+        if (!layer) return;
+        const div = document.createElement("div");
+        div.className = "event-popup px-3 py-1 rounded-full text-xs font-black shadow-lg " + (colorClass || "bg-amber-400 text-black");
+        div.style.top = topPct || "24%";
+        div.textContent = text;
+        layer.appendChild(div);
+        setTimeout(() => div.remove(), 1300);
+      }
+
+      async function playDropSequence(result, onComplete) {
+        clearInterval(app.timerInterval);
+        app.dropAnimRunning = true;
+        switchScreen("game");
+        const hc = $("hand-cards");
+        const dsb = $("drop-status-box");
+        const bon = $("btn-offline-next");
+        const dwl = $("drop-witness-line");
+        if (hc) hc.classList.add("hidden");
+        if (dsb) dsb.classList.remove("hidden");
+        if (bon) bon.classList.add("hidden");
+        if (dwl) dwl.classList.add("hidden");
+
+        const banner = $("hud-phase-banner");
+        const ttxt = $("hud-timer-text");
+        if (banner) banner.textContent = "ターン" + result.turn + " 落下中！";
+        if (ttxt) ttxt.textContent = "--";
+
+        const wait = (ms) => new Promise(r => setTimeout(r, ms));
+
+        const animBoard = createEmptyBoard();
+        Object.keys(animBoard).forEach(k => {
+          animBoard[k] = (result.board[k] || []).filter(item => item.turn < result.turn);
+        });
+
+        let curHeight = result.finalHeight - result.events.reduce((s, e) => s + e.height, 0);
+        let curTilt = result.events.length > 0 ? result.events[0].tiltBefore : 0;
+
+        renderBoardVisuals(animBoard, curTilt, null);
+        updateHeightHUD(curHeight);
+        await wait(320);
+
+        for (let i = 0; i < result.events.length; i++) {
+          const ev = result.events[i];
+          const badge = $("drop-step-badge");
+          const stepTxt = $("drop-step-text");
+          if (badge) badge.textContent = (i + 1) + " / 4 個目";
+          if (stepTxt) stepTxt.textContent = "「" + ev.cardName + "」が " + LANE_LABELS[ev.finalLane] + " に着地！";
+
+          if (dwl) {
+            if (ev.witnessed) {
+              dwl.textContent = "👀 目撃！" + ev.playerName + " さん";
+              dwl.classList.remove("hidden");
+            } else {
+              dwl.classList.add("hidden");
+            }
+          }
+
+          for (let j = 0; j < ev.triggers.length; j++) {
+            const tr = ev.triggers[j];
+            if (tr.type === "ikura_slip") {
+              sound.playSE("slip");
+              spawnEventPopup(tr.label, "bg-orange-500 text-white", "22%");
+            } else if (tr.type === "ebi_jump") {
+              sound.playSE("jump");
+              spawnEventPopup(tr.label, "bg-pink-500 text-white", "22%");
+            } else if (tr.type === "edge_hit") {
+              sound.playSE("warn");
+              spawnEventPopup(tr.label, "bg-red-600 text-white", "36%");
+            }
+          }
+
+          sound.playSE("drop");
+          const lk = String(ev.finalLane);
+          animBoard[lk].push({ cardId: ev.cardId, turn: ev.turn });
+          curHeight += ev.height;
+          curTilt = ev.tiltAfter;
+
+          renderBoardVisuals(animBoard, curTilt, ev);
+          updateHeightHUD(curHeight);
+
+          if (ev.witnessed) {
+            await wait(160);
+            sound.playSE("witness");
+            spawnEventPopup("👀 目撃！" + ev.playerName + " さん", "bg-amber-300 text-black border border-white", "14%");
+          }
+
+          const wasabiTrig = ev.triggers.find(t => t.type === "wasabi_boost");
+          if (wasabiTrig) {
+            await wait(240);
+            sound.playSE("wasabi");
+            spawnEventPopup(wasabiTrig.label, "bg-lime-400 text-black", "30%");
+          }
+
+          if (ev.causedCollapse) {
+            const pivot = $("seesaw-pivot");
+            if (pivot) pivot.classList.add("shaking");
+            sound.playSE("warn");
+            if (stepTxt) stepTxt.textContent = "あっ…下駄が耐えきれない！！";
+            await wait(620);
+
+            sound.playSE("collapse");
+            if (pivot) {
+              pivot.classList.remove("shaking");
+              pivot.classList.add(result.collapseDir < 0 ? "collapsed-left" : "collapsed-right");
+            }
+            document.querySelectorAll("#sushi-stacks .lane-stack > div").forEach(el => {
+              const sx = (result.collapseDir < 0 ? -1 : 1) * (50 + Math.random() * 90);
+              const sy = 90 + Math.random() * 100;
+              const sr = (Math.random() * 180 - 90);
+              el.style.setProperty("--sx", sx + "px");
+              el.style.setProperty("--sy", sy + "px");
+              el.style.setProperty("--sr", sr + "deg");
+              el.classList.add("sushi-scatter");
+            });
+            await wait(750);
+
+            const nk = $("noren-kamon");
+            const nt = $("noren-title");
+            const ns = $("noren-sub");
+            const no = $("noren-overlay");
+            if (nk) nk.textContent = "本日営業終了";
+            if (nt) nt.textContent = "閉 店";
+            if (ns) ns.textContent = "皿が崩壊した！閉店会議へ…";
+            if (no) no.classList.remove("hidden");
+            await wait(1400);
+            break;
+          }
+
+          await wait(880);
+        }
+
+        if (!result.collapsed && result.endReason === "short_height") {
+          sound.playSE("taiko");
+          const nk = $("noren-kamon");
+          const nt = $("noren-title");
+          const ns = $("noren-sub");
+          const no = $("noren-overlay");
+          if (nk) nk.textContent = "本日営業終了";
+          if (nt) nt.textContent = "閉 店";
+          if (ns) ns.textContent = "高さ " + result.finalHeight + "/" + TARGET_HEIGHT + "（ノルマ未達）…閉店会議へ";
+          if (no) no.classList.remove("hidden");
+          await wait(1500);
+        } else if (!result.collapsed && result.endReason === "artisan_perfect") {
+          sound.playSE("win");
+          const nk = $("noren-kamon");
+          const nt = $("noren-title");
+          const ns = $("noren-sub");
+          const no = $("noren-overlay");
+          if (nk) nk.textContent = "満員御礼";
+          if (nt) nt.textContent = "大 繁 盛";
+          if (ns) ns.textContent = "高さ " + result.finalHeight + "/" + TARGET_HEIGHT + " 達成！職人の完全勝利！";
+          if (no) no.classList.remove("hidden");
+          await wait(1600);
+        }
+
+        app.dropAnimRunning = false;
+        onComplete();
+      }
+
+      /* =========================================================================
+         13. CLOSING MEETING (FULL TURN LOGS + WITNESS + SELF HIGHLIGHT)
+         ========================================================================= */
+      function renderMeetingScreen(uid, st) {
+        clearInterval(app.timerInterval);
+        switchScreen("meeting");
+
+        const me = st.players.find(p => p.uid === uid);
+        const reasonEl = $("meeting-reason");
+        if (reasonEl) {
+          reasonEl.textContent = st.endReason === "collapse"
+            ? ("ターン" + st.turn + "で皿が崩壊しました（傾き " + formatTilt(st.tilt) + "）")
+            : ("4ターン終了：高さ " + st.height + "/" + TARGET_HEIGHT + "（ノルマ未達）");
+        }
+
+        const logsWrap = $("meeting-all-logs");
+        const allLogs = st.processedLogs || [];
+        if (logsWrap) {
+          const byTurn = {};
+          for (let i = 0; i < allLogs.length; i++) {
+            const ev = allLogs[i];
+            if (!byTurn[ev.turn]) byTurn[ev.turn] = [];
+            byTurn[ev.turn].push(ev);
+          }
+          const turns = Object.keys(byTurn).map(Number).sort((a, b) => a - b);
+          if (turns.length === 0) {
+            logsWrap.innerHTML = `<div class="text-xs text-gray-400 text-center py-3">ログがありません</div>`;
+          } else {
+            logsWrap.innerHTML = turns.map(t => {
+              const rows = byTurn[t].map(ev => {
+                const isMine = ev.uid === uid;
+                const nameLabel = ev.witnessed
+                  ? `<span class="text-amber-300 font-black">👀 ${escapeHtml(ev.playerName)}</span>`
+                  : `<span class="text-gray-400 font-bold">？？？</span>`;
+                const selfBadge = isMine
+                  ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-lime-500/25 border border-lime-400/50 text-[9px] font-black text-lime-200">あなた</span>`
+                  : "";
+                const laneStr = ev.chosenLane !== ev.finalLane
+                  ? (LANE_LABELS[ev.chosenLane] + "→" + LANE_LABELS[ev.finalLane])
+                  : LANE_LABELS[ev.finalLane];
+                return `
+                  <div class="flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg border ${
+                    isMine
+                      ? "bg-lime-950/35 border-lime-400/40"
+                      : ev.witnessed
+                        ? "bg-amber-950/25 border-amber-400/30"
+                        : "bg-black/40 border-white/5"
+                  }">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                      <div class="shrink-0">${getSushiSVG(ev.cardId, 24)}</div>
+                      <div class="min-w-0 leading-tight">
+                        <div class="text-[11px] font-black text-white truncate">${ev.cardName} <span class="text-[10px] font-bold text-[#E8D4B0]/80">(${laneStr})</span></div>
+                        <div class="text-[10px] flex items-center flex-wrap">${nameLabel}${selfBadge}</div>
+                      </div>
+                    </div>
+                    <div class="text-right shrink-0">
+                      <div class="text-[11px] font-black ${ev.causedCollapse ? "text-red-400" : "text-amber-200"}">
+                        ${formatTiltDelta(ev.deltaTilt)}
+                      </div>
+                      <div class="text-[9px] text-gray-400">計 ${formatTilt(ev.tiltAfter)}</div>
+                    </div>
+                  </div>
+                `;
+              }).join("");
+
+              return `
+                <div class="space-y-1">
+                  <div class="text-[10px] font-black text-[#E8D4B0] px-1">ターン ${t}</div>
+                  <div class="space-y-1">${rows}</div>
+                </div>
+              `;
+            }).join("");
+          }
+        }
+
+        const votes = st.votes || {};
+        const votedCount = Object.keys(votes).length;
+        const vp = $("vote-progress");
+        if (vp) vp.textContent = votedCount + "/4人 投票済";
+
+        const alreadyVoted = Boolean(votes[uid]);
+        app.voteSubmitted = alreadyVoted;
+        app.selectedVoteUid = alreadyVoted ? votes[uid] : null;
+
+        const vLabel = $("vote-voter-label");
+        if (vLabel) {
+          vLabel.textContent = app.mode === "offline"
+            ? ((me ? me.name : "") + " さんの投票（スパイを追放）")
+            : "スパイだと思う人に投票";
+        }
+
+        const candidates = st.players.filter(p => p.uid !== uid);
+        const wrap = $("vote-candidates");
+        const confirmBtn = $("btn-confirm-vote");
+
+        const drawCards = () => {
+          if (!wrap || !confirmBtn) return;
+          wrap.innerHTML = candidates.map(c => {
+            const isSel = app.selectedVoteUid === c.uid;
+            return `
+              <button type="button" data-vote-uid="${c.uid}" ${alreadyVoted ? "disabled" : ""}
+                class="w-full px-3.5 py-2.5 rounded-xl border text-left flex items-center justify-between transition ${
+                  isSel
+                    ? "bg-red-600/25 border-red-400 shadow-[0_0_12px_rgba(239,68,68,0.35)]"
+                    : "bg-black/45 border-[#E8D4B0]/15"
+                } ${alreadyVoted ? "opacity-60" : "active:scale-[0.98]"}">
+                <span class="text-sm font-black text-white">${escapeHtml(c.name)}</span>
+                <span class="text-xs font-bold ${isSel ? "text-red-300" : "text-gray-500"}">
+                  ${isSel ? "● 選択中" : "タップして選択"}
+                </span>
+              </button>
+            `;
+          }).join("");
+
+          wrap.querySelectorAll("[data-vote-uid]").forEach(btn => {
+            btn.onclick = () => {
+              if (alreadyVoted) return;
+              sound.playSE("tap");
+              app.selectedVoteUid = btn.dataset.voteUid;
+              drawCards();
+            };
+          });
+
+          if (alreadyVoted) {
+            confirmBtn.disabled = true;
+            confirmBtn.textContent = "投票完了（他のプレイヤー待ち）";
+          } else if (app.selectedVoteUid) {
+            const target = candidates.find(c => c.uid === app.selectedVoteUid);
+            confirmBtn.disabled = false;
+            confirmBtn.textContent = "【" + (target ? target.name : "") + "】に投票を確定する";
+          } else {
+            confirmBtn.disabled = true;
+            confirmBtn.textContent = "投票対象を選んでください";
+          }
+        };
+
+        drawCards();
+
+        if (confirmBtn) {
+          confirmBtn.onclick = () => {
+            if (!app.selectedVoteUid || alreadyVoted) return;
+            sound.playSE("hyoshigi");
+            if (app.mode === "online") {
+              onlineSubmitVote(app.selectedVoteUid);
+            } else {
+              app.offlinePhaseVotes[uid] = app.selectedVoteUid;
+              app.offlineActorIdx++;
+              runOfflineMeetingStep();
+            }
+          };
+        }
+
+        const timerEl = $("meeting-timer");
+        if (st.phaseDeadline && st.phaseDeadline > 0) {
+          const tick = () => {
+            const sec = Math.max(0, Math.ceil((st.phaseDeadline - Date.now()) / 1000));
+            if (timerEl) timerEl.textContent = sec + "s";
+            if (sec <= 0) {
+              clearInterval(app.timerInterval);
+              if (app.mode === "online") tryResolveOnlineMeetingTimeout();
+            }
+          };
+          tick();
+          app.timerInterval = setInterval(tick, 500);
+        } else {
+          if (timerEl) timerEl.textContent = "∞";
+        }
+      }
+
+      /* =========================================================================
+         14. FINAL RESULT SCREEN
+         ========================================================================= */
+      function renderResultScreen(st) {
+        clearInterval(app.timerInterval);
+        switchScreen("result");
+        sound.playSE("win");
+
+        const isArtisanWin = st.winner === "artisan";
+        const banner = $("result-banner");
+        if (banner) {
+          banner.className = "p-4 rounded-2xl border text-center space-y-1.5 " + (
+            isArtisanWin
+              ? "bg-gradient-to-b from-lime-950/75 to-[#141A14] border-lime-400/60"
+              : "bg-gradient-to-b from-red-950/85 to-[#1C1215] border-red-500/60"
+          );
+        }
+
+        const hl = $("result-headline");
+        if (hl) {
+          hl.textContent = isArtisanWin
+            ? (st.endReason === "artisan_perfect" ? "職人の完全勝利！" : "職人の逆転勝利！")
+            : "スパイの勝利！";
+        }
+
+        const spy = st.players.find(p => p.uid === st.spyUid);
+        const spyEl = $("result-spy-name");
+        if (spyEl) spyEl.textContent = spy ? spy.name : "???";
+
+        const subEl = $("result-sub");
+        if (subEl) {
+          if (st.endReason === "artisan_perfect") {
+            subEl.textContent = "4ターン崩壊せず高さ " + st.height + "/" + TARGET_HEIGHT + " を達成しました！";
+          } else if (st.voteResult) {
+            const vr = st.voteResult;
+            if (vr.isTie) {
+              subEl.textContent = "投票が同票になったため、スパイが逃げ切りました！";
+            } else {
+              const exiled = st.players.find(p => p.uid === vr.exiledUid);
+              subEl.textContent = isArtisanWin
+                ? ("閉店会議でスパイ【" + (exiled ? exiled.name : "") + "】を見事に追放しました！")
+                : ("【" + (exiled ? exiled.name : "") + "】を追放してしまい、スパイが逃げ切りました…");
+            }
+          }
+        }
+
+        const voteBox = $("result-vote-box");
+        const voteDetails = $("result-vote-details");
+        if (voteBox && voteDetails) {
+          if (st.voteResult && st.endReason !== "artisan_perfect") {
+            voteBox.classList.remove("hidden");
+            const nameOf = (u) => {
+              const f = st.players.find(p => p.uid === u);
+              return f ? f.name : "???";
+            };
+            const entries = Object.keys(st.votes || {});
+            voteDetails.innerHTML = entries.length > 0
+              ? entries.map(voter => `<div>• <strong>${escapeHtml(nameOf(voter))}</strong> → ${escapeHtml(nameOf(st.votes[voter]))}</div>`).join("")
+              : "<div class='text-gray-400'>投票なし</div>";
+          } else {
+            voteBox.classList.add("hidden");
+          }
+        }
+
+        const tbody = $("result-log-tbody");
+        const logs = st.processedLogs || [];
+        if (tbody) {
+          tbody.innerHTML = logs.map(e => {
+            const isSpyRow = e.uid === st.spyUid;
+            return `
+              <tr class="${isSpyRow ? "bg-red-500/12" : ""}">
+                <td class="py-1.5 pr-1 font-bold text-gray-400">T${e.turn}</td>
+                <td class="py-1.5 px-1 font-bold ${isSpyRow ? "text-red-300" : "text-white"}">
+                  ${escapeHtml(e.playerName)}${isSpyRow ? "🕵️" : ""}${e.witnessed ? "👀" : ""}
+                </td>
+                <td class="py-1.5 px-1 text-gray-200">${e.cardName}</td>
+                <td class="py-1.5 px-1 text-gray-300">${LANE_LABELS[e.chosenLane]}${e.chosenLane !== e.finalLane ? ("→" + LANE_LABELS[e.finalLane]) : ""}</td>
+                <td class="py-1.5 pl-1 text-right font-black ${e.causedCollapse ? "text-red-400" : "text-amber-300"}">
+                  ${formatTiltDelta(e.deltaTilt)}
+                </td>
+              </tr>
+            `;
+          }).join("");
+        }
+
+        const rematchBtn = $("btn-rematch");
+        if (rematchBtn) {
+          if (app.mode === "online" && st.hostUid !== app.myUid) {
+            rematchBtn.disabled = true;
+            rematchBtn.textContent = "ホストのリマッチ待ち...";
+          } else {
+            rematchBtn.disabled = false;
+            rematchBtn.textContent = "もう一度遊ぶ（リマッチ）";
+          }
+        }
+      }
+
+      /* =========================================================================
+         15. AUDIO UI SYNC, RULES LIST & HELPERS
+         ========================================================================= */
+      function syncAudioUI() {
+        const bgmBtn = $("btn-bgm-toggle");
+        const seBtn = $("btn-se-toggle");
+        const sBgm = $("slider-bgm");
+        const sSe = $("slider-se");
+        const lBgm = $("vol-bgm-label");
+        const lSe = $("vol-se-label");
+
+        if (bgmBtn) {
+          bgmBtn.classList.toggle("active", sound.bgmOn);
+          bgmBtn.classList.toggle("muted", !sound.bgmOn);
+        }
+        if (seBtn) {
+          seBtn.classList.toggle("active", sound.seOn);
+          seBtn.classList.toggle("muted", !sound.seOn);
+        }
+        if (sBgm) sBgm.value = String(Math.round(sound.bgmVol * 100));
+        if (sSe) sSe.value = String(Math.round(sound.seVol * 100));
+        if (lBgm) lBgm.textContent = Math.round(sound.bgmVol * 100) + "%";
+        if (lSe) lSe.textContent = Math.round(sound.seVol * 100) + "%";
+      }
+
+      function populateRulesSushiList() {
+        const wrap = $("rules-sushi-list");
+        if (!wrap) return;
+        wrap.innerHTML = SUSHI_LIST.map(s => `
+          <div class="p-2.5 rounded-xl bg-black/45 border border-[#E8D4B0]/15 flex items-center gap-3">
+            <div class="shrink-0">${getSushiSVG(s.id, 40)}</div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mincho font-extrabold text-white">${s.name}</span>
+                <span class="text-[10px] font-bold text-gray-400">出現 ${s.rate}%</span>
+              </div>
+              <div class="flex items-center gap-1.5 my-0.5">
+                <span class="px-1.5 py-0.5 rounded bg-lime-500/20 text-lime-300 text-[10px] font-black">高さ ${s.height}</span>
+                <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-black">重さ ${s.weight}</span>
+              </div>
+              <div class="text-[11px] text-gray-300">${s.desc}</div>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      function setModeTab(mode) {
+        const tOn = $("tab-online");
+        const tOff = $("tab-offline");
+        const pOn = $("panel-online");
+        const pOff = $("panel-offline");
+        if (!tOn || !tOff || !pOn || !pOff) return;
+        if (mode === "online") {
+          tOn.className = "py-2 rounded-lg text-xs font-black bg-[#D93829] text-white shadow transition";
+          tOff.className = "py-2 rounded-lg text-xs font-black text-gray-400 transition";
+          pOn.classList.remove("hidden");
+          pOff.classList.add("hidden");
+        } else {
+          tOff.className = "py-2 rounded-lg text-xs font-black bg-[#D93829] text-white shadow transition";
+          tOn.className = "py-2 rounded-lg text-xs font-black text-gray-400 transition";
+          pOff.classList.remove("hidden");
+          pOn.classList.add("hidden");
+        }
+      }
+
+      function copyTextFallback(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text)
+            .then(() => showToast("招待URLをコピーしました"))
+            .catch(() => execCopy(text));
+        } else {
+          execCopy(text);
+        }
+      }
+
+      function execCopy(text) {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+          showToast("招待URLをコピーしました");
+        } catch (_) {
+          showToast("コピーに失敗しました");
+        }
+      }
+
+      /* =========================================================================
+         16. APP INITIALIZATION (BIND ALL EVENTS FIRST, THEN RENDER & FIREBASE)
+         ========================================================================= */
+      function bindAllEvents() {
+        // Header Utility Buttons
+        on($("btn-bgm-toggle"), "click", () => {
+          sound.bgmOn = !sound.bgmOn;
+          sound.savePrefs();
+          syncAudioUI();
+          if (sound.bgmOn && sound.isInGame) sound.startGameBGM();
+          else sound.stopGameBGM(true);
+          sound.playSE("tap");
+        });
+
+        on($("btn-se-toggle"), "click", () => {
+          sound.seOn = !sound.seOn;
+          sound.savePrefs();
+          syncAudioUI();
+          if (sound.seOn) sound.playSE("tap");
+        });
+
+        on($("btn-sound-modal"), "click", () => openModal("modal-sound"));
+        on($("btn-rules-modal"), "click", () => openModal("modal-rules"));
+        on($("btn-game-menu"), "click", () => openModal("modal-menu"));
+
+        // Sound Sliders
+        on($("slider-bgm"), "input", (e) => {
+          sound.bgmVol = Number(e.target.value) / 100;
+          sound.bgmOn = sound.bgmVol > 0;
+          sound.savePrefs();
+          syncAudioUI();
+          if (sound.bgmOn && sound.isInGame) sound.startGameBGM();
+          else if (!sound.bgmOn) sound.stopGameBGM(true);
+        });
+
+        on($("slider-se"), "input", (e) => {
+          sound.seVol = Number(e.target.value) / 100;
+          sound.seOn = sound.seVol > 0;
+          sound.savePrefs();
+          syncAudioUI();
+        });
+
+        on($("btn-test-se"), "click", () => sound.playSE("hyoshigi"));
+
+        // Modal Close Buttons & Backdrop
+        document.querySelectorAll(".modal-close").forEach(btn => {
+          on(btn, "click", () => {
+            sound.playSE("tap");
+            closeModal(btn.dataset.close);
+          });
+        });
+        document.querySelectorAll(".modal-overlay").forEach(ov => {
+          on(ov, "click", (e) => {
+            if (e.target === ov) closeModal(ov.id);
+          });
+        });
+
+        // Mode Tabs
+        on($("tab-online"), "click", () => { sound.playSE("tap"); setModeTab("online"); });
+        on($("tab-offline"), "click", () => { sound.playSE("tap"); setModeTab("offline"); });
+
+        // Online Lobby Buttons
+        on($("btn-create-room"), "click", createOnlineRoom);
+        on($("btn-join-room"), "click", () => {
+          const inp = $("input-room-code");
+          joinOnlineRoom(inp ? inp.value : "");
+        });
+        on($("btn-start-online"), "click", startOnlineGame);
+        on($("btn-leave-room"), "click", () => { sound.playSE("tap"); leaveOnlineRoom(); });
+        on($("btn-copy-invite"), "click", () => {
+          sound.playSE("tap");
+          const base = window.location.href.split("?")[0];
+          copyTextFallback(base + "?room=" + app.roomCode);
+        });
+
+        // Resume Banner
+        on($("btn-resume-room"), "click", () => {
+          try {
+            const code = localStorage.getItem(LS_RESUME_KEY);
+            if (code) joinOnlineRoom(code);
+          } catch (_) {}
+        });
+        on($("btn-dismiss-resume"), "click", () => {
+          sound.playSE("tap");
+          clearResumeRoom();
+        });
+
+        // Offline Start
+        on($("btn-start-offline"), "click", startOfflineGame);
+
+        // Role Confirm
+        on($("btn-role-confirm"), "click", () => {
+          if (app.mode === "online") {
+            onlineConfirmRole();
+          } else {
+            sound.playSE("tap");
+            app.offlineActorIdx++;
+            runOfflineRoleStep();
+          }
+        });
+
+        // Offline Plot Next
+        on($("btn-offline-next"), "click", () => {
+          if (app.mode !== "offline" || app.selectedLane === null) return;
+          sound.playSE("tap");
+          clearInterval(app.timerInterval);
+          app.offlineActorIdx++;
+          runOfflinePlotStep();
+        });
+
+        // Result Screen Buttons
+        on($("btn-inspect-board"), "click", () => {
+          sound.playSE("tap");
+          app.inspectingBoard = true;
+          switchScreen("game");
+          const no = $("noren-overlay");
+          const hc = $("hand-cards");
+          const dsb = $("drop-status-box");
+          const bib = $("board-inspect-bar");
+          if (no) no.classList.add("hidden");
+          if (hc) hc.classList.add("hidden");
+          if (dsb) dsb.classList.add("hidden");
+          if (bib) bib.classList.remove("hidden");
+          const pivot = $("seesaw-pivot");
+          if (pivot) pivot.classList.remove("shaking", "collapsed-left", "collapsed-right");
+          if (app.state) {
+            renderBoardVisuals(app.state.board, app.state.tilt, null);
+            updateHeightHUD(app.state.height);
+          }
+        });
+
+        on($("btn-back-to-result"), "click", () => {
+          sound.playSE("tap");
+          app.inspectingBoard = false;
+          const bib = $("board-inspect-bar");
+          if (bib) bib.classList.add("hidden");
+          if (app.state) renderResultScreen(app.state);
+        });
+
+        on($("btn-rematch"), "click", () => {
+          sound.playSE("taiko");
+          if (app.mode === "online") {
+            startOnlineGame();
+          } else {
+            startOfflineGame();
+          }
+        });
+
+        const goTitle = () => {
+          sound.playSE("tap");
+          closeAllModals();
+          clearInterval(app.timerInterval);
+          clearTimeout(app.roleAutoTimer);
+          app.inspectingBoard = false;
+          const pc = $("privacy-cover");
+          if (pc) pc.classList.add("hidden");
+          if (app.mode === "online" && app.roomCode) {
+            leaveOnlineRoom();
+          } else {
+            switchScreen("lobby");
+          }
+        };
+
+        on($("btn-result-title"), "click", goTitle);
+        on($("btn-menu-title"), "click", goTitle);
+
+        on($("btn-menu-restart"), "click", () => {
+          closeAllModals();
+          clearInterval(app.timerInterval);
+          clearTimeout(app.roleAutoTimer);
+          if (app.mode === "online") {
+            if (app.state && app.state.hostUid === app.myUid) {
+              startOnlineGame();
+            } else {
+              showToast("ホストのみリスタートできます");
+            }
+          } else {
+            startOfflineGame();
+          }
+        });
+
+        // AudioContext unlock on first gesture (never starts BGM)
+        const unlockOnce = () => {
+          sound.unlock();
+          window.removeEventListener("pointerdown", unlockOnce);
+        };
+        window.addEventListener("pointerdown", unlockOnce, { passive: true });
+
+        // Background audio pause/resume
+        document.addEventListener("visibilitychange", () => sound.handleVisibility(document.hidden));
+        window.addEventListener("pagehide", () => sound.handleVisibility(true));
+        window.addEventListener("pageshow", () => sound.handleVisibility(false));
+      }
+
+      function initApp() {
+        // 1. Bind ALL UI events immediately first
+        try { bindAllEvents(); } catch (e) { console.error("Bind error:", e); }
+
+        // 2. Restore saved player name & ?room=XXXX query param
+        try {
+          const savedName = localStorage.getItem(LS_NAME_KEY);
+          const nameEl = $("input-player-name");
+          if (savedName && nameEl) nameEl.value = savedName;
+        } catch (_) {}
+
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const qRoom = (params.get("room") || "").trim().toUpperCase().slice(0, 4);
+          const roomEl = $("input-room-code");
+          if (qRoom && roomEl) roomEl.value = qRoom;
+        } catch (_) {}
+
+        // 3. Populate static UI lists & audio sync
+        try { populateRulesSushiList(); } catch (_) {}
+        try { syncAudioUI(); } catch (_) {}
+
+        // 4. Start non-blocking Firebase initialization last
+        initFirebaseNonBlocking();
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initApp);
+      } else {
+        initApp();
+      }
+    })();
+  </script>
+</body>
+</html>
